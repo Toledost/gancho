@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { RAIZ, VERSION } from '../config.js';
+import { entornoLimpio, RAIZ, VERSION } from '../config.js';
 import { ErrorApp } from '../utils/errores.js';
 import { auditar } from './auditoria.js';
 import { hacerBackup } from './backup.js';
@@ -92,7 +92,7 @@ async function preparar(db, config) {
     estado.fase = 'instalando';
     // detached: tiene que seguir vivo cuando apague este servidor.
     const instalador = path.join(codigo, 'backend', 'src', 'instalarActualizacion.js');
-    await correr(process.execPath, [instalador, RAIZ], { log, cwd: RAIZ, detached: true });
+    await correr(process.execPath, [instalador, RAIZ], { log, cwd: RAIZ, detached: true, env: entornoLimpio() });
     // Si el instalador hizo su trabajo, este proceso ya no existe.
     throw new Error('El instalador terminó sin reiniciar Gancho');
   } finally {

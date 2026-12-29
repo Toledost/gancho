@@ -11,6 +11,7 @@ import { esMasNueva } from '../src/servicios/actualizacion.js';
 // Cada test arranca con una base nueva y habla con la API real por HTTP.
 const temporal = fs.mkdtempSync(path.join(os.tmpdir(), 'gancho-'));
 let numero = 0;
+let reinicios = 0;
 let db, server, base, config, admin, cajero;
 
 async function levantar(extra = {}) {
@@ -22,6 +23,7 @@ async function levantar(extra = {}) {
   const dir = path.join(temporal, String(++numero));
   config = {
     demo: false,
+    rutaEnv: path.join(dir, '.env'),
     rutaDb: path.join(dir, 'carniceria.db'),
     dirBackups: path.join(dir, 'backups'),
     dirBackupsExtra: null,
@@ -31,7 +33,8 @@ async function levantar(extra = {}) {
     ...extra,
   };
   db = await iniciarDb(config);
-  server = crearApp({ db, config }).listen(0, '127.0.0.1');
+  reinicios = 0;
+  server = crearApp({ db, config, instancia: { reiniciar: () => reinicios++ } }).listen(0, '127.0.0.1');
   await new Promise((ok) => server.once('listening', ok));
   base = `http://127.0.0.1:${server.address().port}/api`;
 }
@@ -325,6 +328,36 @@ test('actualización: compara versiones, avisa sin internet y no pisa la carpeta
   assert.equal((await ok(admin.get('/actualizacion'))).fase, null);
   assert.equal((await cajero.post('/actualizacion')).status, 403);
   assert.equal((await cajero.post('/actualizacion/buscar')).status, 403);
+});
+
+test('cambiar a la demo: solo cambia DEMO en el .env, y no con la caja abierta', async () => {
+  const previo = 'PORT=3000\r\nDEMO=false\r\nBACKUP_DIR_EXTRA=\r\n';
+  fs.writeFileSync(config.rutaEnv, previo);
+  assert.equal((await cajero.post('/modo', { demo: true })).status, 403);
+  assert.equal((await admin.post('/modo', {})).status, 400);
+  assert.equal((await admin.post('/modo', { demo: false })).status, 409);
+  assert.equal((await admin.post('/demo/reiniciar')).status, 409, 'jamás borrar los datos reales');
+
+  await ok(admin.post('/caja/abrir', { monto_inicial_c: 0 }));
+  assert.equal((await admin.post('/modo', { demo: true })).status, 409);
+  await ok(admin.post('/caja/cerrar', { efectivo_contado_c: 0 }));
+  assert.equal(fs.readFileSync(config.rutaEnv, 'utf8'), previo);
+  assert.equal(reinicios, 0);
+
+  await ok(admin.post('/modo', { demo: true }));
+  assert.equal(fs.readFileSync(config.rutaEnv, 'utf8'), previo.replace('DEMO=false', 'DEMO=true'));
+  assert.equal(reinicios, 1);
+});
+
+test('reiniciar la demo borra lo cargado y conserva usuarios y sesión', async () => {
+  await levantar({ demo: true });
+  admin = await ingresar(idAdmin(), '0000', '4821');
+  const contar = () => ['cortes', 'ventas', 'usuarios'].map((t) => db.prepare(`SELECT COUNT(*) FROM ${t}`).pluck().get());
+  const antes = contar();
+  await nuevoCorte();
+  await ok(admin.post('/demo/reiniciar'));
+  assert.deepEqual(contar(), antes);
+  assert.equal((await ok(admin.get('/dashboard?dias=7'))).medias_reses[0].rendido_g, 71_500);
 });
 
 test('el backup es una base válida con los datos', async () => {

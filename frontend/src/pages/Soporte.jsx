@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { api, useDatos } from '../api/cliente.js';
 import { VersionInstalada } from '../components/Actualizacion.jsx';
+import { OpcionesDemo } from '../components/ModoDemo.jsx';
 import TablaUsuarios from '../components/TablaUsuarios.jsx';
 import { Aviso, Boton, Campo, Formulario, Tarjeta } from '../components/ui.jsx';
 import { useSesion } from '../context/Sesion.jsx';
@@ -61,6 +62,9 @@ export default function Soporte() {
         )}
         <hr className="my-5 border-slate-100" />
         <VersionInstalada />
+        <div className="mt-4">
+          <OpcionesDemo />
+        </div>
       </Tarjeta>
       <TablaUsuarios titulo="Usuarios" permiteAdmin />
       <Tarjeta titulo="Auditoría" className="lg:col-span-2">

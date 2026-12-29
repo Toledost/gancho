@@ -1,6 +1,8 @@
+import { spawn } from 'node:child_process';
 import os from 'node:os';
+import path from 'node:path';
 import { crearApp } from './app.js';
-import { cargarConfig } from './config.js';
+import { cargarConfig, entornoLimpio, RAIZ } from './config.js';
 import { iniciarDb } from './db/conexion.js';
 import { registrarInstancia } from './instancia.js';
 import { programarBackupDiario } from './servicios/backup.js';
@@ -30,6 +32,14 @@ instancia.apagar = () => {
   db.close();
   process.exit(0);
 };
+instancia.reiniciar = () =>
+  spawn(process.execPath, [path.join(import.meta.dirname, 'lanzar.js'), '--reiniciar'], {
+    cwd: RAIZ,
+    env: entornoLimpio(),
+    detached: true, // tiene que seguir vivo cuando apague este servidor
+    windowsHide: true,
+    stdio: 'ignore',
+  }).unref();
 for (const senal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(senal, instancia.apagar);
 
 console.log(`\nGancho funcionando${config.demo ? ' (MODO DEMO)' : ''}\n  Esta PC:  http://localhost:${config.puerto}`);

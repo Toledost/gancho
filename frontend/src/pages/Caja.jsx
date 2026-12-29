@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { api, useDatos } from '../api/cliente.js';
 import AbrirCaja from '../components/AbrirCaja.jsx';
 import { VersionInstalada } from '../components/Actualizacion.jsx';
+import { OpcionesDemo } from '../components/ModoDemo.jsx';
 import TablaUsuarios from '../components/TablaUsuarios.jsx';
 import { Aviso, Boton, Campo, Formulario, Modal, Opciones, Tarjeta } from '../components/ui.jsx';
 import { useSesion } from '../context/Sesion.jsx';
@@ -315,9 +316,12 @@ function Configuracion() {
         </Formulario>
       )}
       <hr className="my-5 border-slate-100" />
-      <Boton tipo="suave" onClick={respaldar}>
-        Hacer copia de seguridad ahora
-      </Boton>
+      <div className="flex flex-wrap gap-2">
+        <Boton tipo="suave" onClick={respaldar}>
+          Hacer copia de seguridad ahora
+        </Boton>
+        <OpcionesDemo />
+      </div>
       {mensaje && (
         <div className="mt-4">
           <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>

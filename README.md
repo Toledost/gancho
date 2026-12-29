@@ -22,7 +22,9 @@ La versión instalada figura en la pantalla de ingreso.
 
 ## Uso diario
 
-Gancho arranca solo con Windows, sin ventanas. El ícono **Gancho** del escritorio lo abre en el navegador, y **Detener Gancho** lo apaga. No necesita internet.
+Gancho arranca solo con Windows, sin ventanas. El ícono **Gancho** del escritorio lo abre en el navegador. Para terminar alcanza con cerrar la página: Gancho sigue andando por si lo usa otra PC, y se apaga con Windows. No necesita internet.
+
+Para apagarlo a mano (por ejemplo, para restaurar un backup): doble clic en `C:\gancho\detener.bat`.
 
 **En modo demo** es distinto: no arranca con Windows y muestra una ventana negra con lo que va pasando, que tiene que quedar abierta.
 
@@ -38,12 +40,9 @@ Si algo falla con datos reales, el detalle está en `data/gancho.log`.
 
 ### Pasar de la demo a los datos reales
 
-El instalador pregunta con cuál empezar; sin instalador, arranca en modo demostración. Para pasar a los datos reales:
+El instalador pregunta con cuál empezar; sin instalador, arranca en modo demostración. Para pasar a los datos reales, el dueño o soporte toca **Pasar a los datos reales** en la franja negra de arriba. Para volver a practicar: Caja y Usuarios → Usuarios y configuración → **Probar con datos de demostración**. Gancho se reinicia solo, y cada modo tiene sus propios usuarios y PIN.
 
-1. En el archivo `.env`, cambiar `DEMO=true` por `DEMO=false`.
-2. Cerrar la ventana negra y abrir Gancho de nuevo.
-
-Son dos bases distintas (`data/demo.db` y `data/carniceria.db`), así que nunca se mezclan. Para reiniciar la demo, cerrar el sistema y borrar los archivos `data/demo.db*`.
+Son dos bases distintas (`data/demo.db` y `data/carniceria.db`), así que nunca se mezclan. Para dejar la demo como nueva, en esa misma pantalla está **Reiniciar la demo**.
 
 ### Usarlo desde otra PC o celular
 
@@ -61,7 +60,7 @@ BACKUP_DIR_EXTRA=E:\backups-gancho
 
 **Restaurar una copia:**
 
-1. Apagar Gancho con **Detener Gancho**.
+1. Apagar Gancho con `detener.bat`.
 2. Mover a otra carpeta `carniceria.db`, `carniceria.db-wal` y `carniceria.db-shm` (los que existan).
 3. Copiar el backup elegido a `data/` con el nombre `carniceria.db`.
 4. Abrir Gancho.

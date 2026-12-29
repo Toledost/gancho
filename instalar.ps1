@@ -178,6 +178,14 @@ function Restart-Gancho {
   }
 }
 
+# Hasta la 0.2.4 se creaba este icono. Confundia, y no hace falta en el uso diario.
+function Remove-AccesoDetener($destino) {
+  $lnk = "$([Environment]::GetFolderPath('Desktop'))\Detener Gancho.lnk"
+  if ((Test-Path $lnk) -and (New-Object -ComObject WScript.Shell).CreateShortcut($lnk).TargetPath -ieq "$destino\detener.bat") {
+    Remove-Item $lnk
+  }
+}
+
 function Install-Gancho {
   Write-Host "`n=== Instalador de Gancho ===" -ForegroundColor Cyan
   $destino = Read-Carpeta
@@ -210,9 +218,9 @@ function Install-Gancho {
   }
 
   Write-Host "`nListo: Gancho quedo en $destino" -ForegroundColor Green
+  Remove-AccesoDetener $destino
   if ($SinAbrir) { return }
   New-Acceso Desktop 'Gancho' "$destino\iniciar.bat" ''
-  New-Acceso Desktop 'Detener Gancho' "$destino\detener.bat" ''
   New-Acceso Startup 'Gancho' "$destino\iniciar.bat" '--inicio'   # arranca con Windows
   Write-Host 'Se abre con el icono "Gancho" del escritorio, y arranca solo con Windows. PIN inicial del dueno: 0000 (pide cambiarlo).'
   Start-Process "$destino\iniciar.bat" -WorkingDirectory $destino

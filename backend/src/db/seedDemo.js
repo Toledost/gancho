@@ -42,9 +42,11 @@ export function seedDemo(db) {
 
   db.transaction(() => {
     const admin = db.prepare("SELECT * FROM usuarios WHERE rol = 'admin'").get();
-    const cajeroId = db
-      .prepare("INSERT INTO usuarios (nombre, rol, pin_hash) VALUES ('Lucía', 'cajero', ?)")
-      .run(hashear('1234')).lastInsertRowid;
+    // Al reiniciar la demo los usuarios se conservan.
+    const cajeroId =
+      db.prepare("SELECT id FROM usuarios WHERE rol = 'cajero' ORDER BY id").pluck().get() ??
+      db.prepare("INSERT INTO usuarios (nombre, rol, pin_hash) VALUES ('Lucía', 'cajero', ?)").run(hashear('1234'))
+        .lastInsertRowid;
     const cajero = { id: Number(cajeroId), rol: 'cajero' };
 
     const cortes = CORTES.map(([plu, nombre, categoria, unidad, precio, costo, stock]) =>

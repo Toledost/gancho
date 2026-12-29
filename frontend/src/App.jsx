@@ -1,5 +1,6 @@
 import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { AvisoActualizacion } from './components/Actualizacion.jsx';
+import { FranjaDemo } from './components/ModoDemo.jsx';
 import { useSesion } from './context/Sesion.jsx';
 import Caja from './pages/Caja.jsx';
 import CambiarCredencial from './pages/CambiarCredencial.jsx';
@@ -50,14 +51,10 @@ export default function App() {
 }
 
 function Marco({ paginas, children }) {
-  const { usuario, nombre_negocio, demo, salir } = useSesion();
+  const { usuario, nombre_negocio, salir } = useSesion();
   return (
     <>
-      {demo && (
-        <p className="bg-tinta py-1.5 text-center text-xs font-medium text-white">
-          Modo demostración: los datos no son reales
-        </p>
-      )}
+      <FranjaDemo />
       {usuario.rol !== 'cajero' && <AvisoActualizacion />}
       <header className="sticky top-0 z-10 border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">

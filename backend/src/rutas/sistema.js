@@ -6,10 +6,11 @@ import { actualizar, buscarActualizacion, estadoActualizacion } from '../servici
 import { hacerBackup, listarBackups } from '../servicios/backup.js';
 import { guardarConfig, leerConfig } from '../servicios/configuracion.js';
 import { datosDashboard } from '../servicios/dashboard.js';
+import { cambiarModo, reiniciarDemo } from '../servicios/modo.js';
 import { entero } from '../utils/validar.js';
 
 /** Dashboard, configuración, backup, auditoría y soporte. */
-export default ({ db, config }) => {
+export default ({ db, config, instancia }) => {
   const r = Router();
 
   r.get('/dashboard', requiere('admin'), (req, res) =>
@@ -48,6 +49,15 @@ export default ({ db, config }) => {
       backups: listarBackups(config.dirBackups, config),
     }),
   );
+
+  r.post('/modo', requiere('admin', 'superadmin'), (req, res) => {
+    cambiarModo(db, config, req.usuario, req.body.demo, instancia.reiniciar);
+    res.status(202).json({ ok: true });
+  });
+  r.post('/demo/reiniciar', requiere('admin', 'superadmin'), (req, res) => {
+    reiniciarDemo(db, config, req.usuario);
+    res.json({ ok: true });
+  });
 
   r.get('/actualizacion', requiere('admin', 'superadmin'), (_req, res) => res.json(estadoActualizacion()));
   r.post('/actualizacion/buscar', requiere('admin', 'superadmin'), async (req, res) =>

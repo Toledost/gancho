@@ -3,6 +3,7 @@
 //   --inicio        arranque con Windows: sin navegador, y no hace nada en modo demo
 //   --sin-navegador como sin opciones, pero sin abrir el navegador (al actualizar desde la app)
 //   --detener       apaga el servidor de esta carpeta
+//   --reiniciar     lo apaga y lo vuelve a abrir con lo que diga el .env (al cambiar de demo a real)
 //
 // Con datos reales el servidor queda oculto y escribe en data/gancho.log.
 // En modo demo corre en esta misma ventana, para ver lo que pasa.
@@ -10,7 +11,7 @@ import { exec, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as esperar } from 'node:timers/promises';
-import { cargarConfig } from './config.js';
+import { cargarConfig, RAIZ } from './config.js';
 import { apagarInstancia, buscarInstancia } from './instancia.js';
 
 const config = cargarConfig();
@@ -18,9 +19,28 @@ const opcion = process.argv[2];
 const abrirNavegador = (puerto) => exec(`start "" "http://localhost:${puerto}"`);
 
 async function detener() {
-  if (!(await apagarInstancia(config))) return console.log('Gancho ya estaba apagado.');
+  if (!(await apagarInstancia(config))) {
+    console.log(`El Gancho de ${RAIZ} ya estaba apagado.`);
+    const otro = await otroGancho();
+    if (otro) {
+      console.log(`\nOJO: hay OTRO Gancho abierto ("${otro.nombre_negocio}", puerto ${config.puerto}).`);
+      console.log('Para apagarlo, usá el detener.bat de su propia carpeta.');
+    }
+    return;
+  }
   for (let i = 0; i < 40 && (await buscarInstancia(config)); i++) await esperar(250);
-  console.log('Gancho se apagó.');
+  console.log(`Se apagó el Gancho de ${RAIZ}`);
+}
+
+/** Otra instalación usando el mismo puerto, o null. */
+async function otroGancho() {
+  try {
+    const res = await fetch(`http://127.0.0.1:${config.puerto}/api/auth/estado`, { signal: AbortSignal.timeout(2000) });
+    const estado = await res.json();
+    return estado.nombre_negocio ? estado : null;
+  } catch {
+    return null;
+  }
 }
 
 async function iniciarOculto() {
@@ -54,6 +74,11 @@ async function iniciarOculto() {
 
 if (opcion === '--detener') {
   await detener();
+} else if (opcion === '--reiniciar') {
+  await detener();
+  // La demo necesita su propia ventana; "start" la abre aunque este proceso no tenga ninguna.
+  if (config.demo) exec('start "Gancho" cmd /c .\\iniciar.bat --sin-navegador', { cwd: RAIZ, windowsHide: true });
+  else await iniciarOculto();
 } else {
   const conNavegador = !['--inicio', '--sin-navegador'].includes(opcion);
   let puerto = await buscarInstancia(config);

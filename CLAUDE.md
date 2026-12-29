@@ -43,6 +43,8 @@ Monorepo con npm workspaces: instalar con `npm install <paquete> -w backend` (o 
 - Anular ventas: solo `admin` y con motivo. Si era en efectivo y su turno ya cerró, se registra un retiro en la caja actual.
 - Corregir un desposte revierte el anterior y aplica el nuevo. Cambiar el costo de la media res hace lo mismo.
 - Modo sin login: entra como dueño solo desde la PC del servidor. Las demás siguen pidiendo PIN.
+- Cambiar entre demo y datos reales: `admin` o `superadmin`, reiniciando (`servicios/modo.js`). No se puede pasar a la demo con la caja real abierta. "Reiniciar la demo" conserva usuarios y claves: si no, volvería la clave de soporte de fábrica.
+- Sin ícono "Detener" en el escritorio: en el uso diario solo se cierra la página.
 - `superadmin` no ve datos del negocio: solo usuarios, backups, auditoría y estado.
 - Fuera del MVP: facturación ARCA, impresora de tickets, balanza y pago con dos medios.
 
@@ -58,6 +60,7 @@ Monorepo con npm workspaces: instalar con `npm install <paquete> -w backend` (o 
 - **`instalar.ps1`** va en ASCII puro (PowerShell 5.1 lee mal las tildes). Copia con `robocopy /MIR`: lo que deba sobrevivir a una actualización va en sus exclusiones.
 - **Actualizar desde la app** (`servicios/actualizacion.js`): compara la `version` de `main`, así que un push sin `npm run publicar` no le llega a nadie. Descarga y compila en `%TEMP%\gancho-actualizacion` con Gancho andando, y recién después corre el instalador **de la versión nueva** con `-DesdeApp`. No cambiar esa opción, `instalarActualizacion.js` ni sus argumentos: los llaman las versiones ya instaladas. Se niega a correr en una carpeta con `.git`.
 - **PowerShell con `detached: true`** desde Node termina con código 0 sin hacer nada (no tiene consola). Lanzar un Node `detached` que a su vez lance PowerShell con `windowsHide`.
+- **Al lanzar otro Gancho desde el servidor** pasar `env: entornoLimpio()`: `loadEnvFile` no pisa variables existentes, y el hijo ignoraría lo que cambió en el `.env`.
 - **Probar el instalador:** `instalar.ps1 -Carpeta <temporal> -SinPreguntas -SinAbrir`, y `desinstalar.ps1 -Carpeta <temporal> -Respaldo <otra> -SinPreguntas`.
 - **`desinstalar.ps1`** nunca borra datos: los copia, verifica y recién ahí borra. Se niega a correr sobre una carpeta con `.git`.
 

@@ -22,6 +22,7 @@ export default ({ db, config }) => {
       nombre_negocio,
       demo: config.demo,
       version: VERSION,
+      desarrollo: Boolean(config.desarrollo),
       ingreso_directo: !login_activo && esLocal(req),
     });
   });

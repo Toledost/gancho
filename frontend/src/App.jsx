@@ -51,11 +51,11 @@ export default function App() {
 }
 
 function Marco({ paginas, children }) {
-  const { usuario, nombre_negocio, salir } = useSesion();
+  const { usuario, nombre_negocio, desarrollo, salir } = useSesion();
   return (
     <>
       <FranjaDemo />
-      {usuario.rol !== 'cajero' && <AvisoActualizacion />}
+      {usuario.rol !== 'cajero' && !desarrollo && <AvisoActualizacion />}
       <header className="sticky top-0 z-10 border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
           <strong className="text-lg">{nombre_negocio}</strong>

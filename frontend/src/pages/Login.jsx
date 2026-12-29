@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api/cliente.js';
+import { NombreVersion } from '../components/Actualizacion.jsx';
 import { Aviso, Boton } from '../components/ui.jsx';
 import { useSesion } from '../context/Sesion.jsx';
 
 export default function Login() {
-  const { usuarios, nombre_negocio, demo, version, ingreso_directo, actualizar } = useSesion();
+  const { usuarios, nombre_negocio, demo, ingreso_directo, actualizar } = useSesion();
   const [elegido, setElegido] = useState(null);
 
   return (
@@ -44,7 +45,9 @@ export default function Login() {
       <footer className="pt-12 text-center text-xs text-slate-500">
         <p>Desarrollado por @toledo.st</p>
         <p className="mt-1 font-serif text-sm font-black tracking-[2px]">[ST+NB]</p>
-        <p className="mt-3">Gancho {version}</p>
+        <p className="mt-3">
+          <NombreVersion />
+        </p>
       </footer>
     </main>
   );

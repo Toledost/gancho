@@ -323,7 +323,9 @@ test('actualización: compara versiones, avisa sin internet y no pisa la carpeta
   assert.equal((await buscar()).status, 503);
 
   publicar('999.0.0');
+  assert.equal((await ok(admin.get('/auth/estado'))).desarrollo, false);
   config.desarrollo = true;
+  assert.equal((await ok(admin.get('/auth/estado'))).desarrollo, true);
   assert.equal((await admin.post('/actualizacion')).status, 409);
   assert.equal((await ok(admin.get('/actualizacion'))).fase, null);
   assert.equal((await cajero.post('/actualizacion')).status, 403);

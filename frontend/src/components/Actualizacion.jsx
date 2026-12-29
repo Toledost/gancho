@@ -5,6 +5,12 @@ import { Aviso, Boton, Modal } from './ui.jsx';
 
 const ESPERA_MAXIMA = 15 * 60 * 1000;
 
+/** "Gancho 0.2.6", y si es la carpeta del proyecto lo aclara: se confunde con la instalada. */
+export function NombreVersion() {
+  const { version, desarrollo } = useSesion();
+  return `Gancho ${version}${desarrollo ? ' (desarrollo)' : ''}`;
+}
+
 /** Franja que aparece solo si hay una versión nueva. Para el dueño y soporte. */
 export function AvisoActualizacion() {
   const [nueva, setNueva] = useState(null);
@@ -29,7 +35,7 @@ export function AvisoActualizacion() {
 
 /** Versión instalada y botón para buscar una nueva en el momento. */
 export function VersionInstalada() {
-  const { version } = useSesion();
+  const { desarrollo } = useSesion();
   const [nueva, setNueva] = useState(null);
   const [mensaje, setMensaje] = useState(null);
   const [buscando, setBuscando] = useState(false);
@@ -51,10 +57,14 @@ export function VersionInstalada() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-        <span className="text-slate-500">Gancho {version}</span>
-        <Boton tipo="enlace" onClick={buscar} disabled={buscando}>
-          {buscando ? 'Buscando…' : 'Buscar actualizaciones'}
-        </Boton>
+        <span className="text-slate-500">
+          <NombreVersion />
+        </span>
+        {!desarrollo && (
+          <Boton tipo="enlace" onClick={buscar} disabled={buscando}>
+            {buscando ? 'Buscando…' : 'Buscar actualizaciones'}
+          </Boton>
+        )}
       </div>
       {mensaje && <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>}
       {nueva && <ModalActualizar nueva={nueva} onCerrar={() => setNueva(null)} />}

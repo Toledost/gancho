@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { api, useDatos } from '../api/cliente.js';
 import AbrirCaja from '../components/AbrirCaja.jsx';
+import { VersionInstalada } from '../components/Actualizacion.jsx';
 import TablaUsuarios from '../components/TablaUsuarios.jsx';
 import { Aviso, Boton, Campo, Formulario, Modal, Opciones, Tarjeta } from '../components/ui.jsx';
 import { useSesion } from '../context/Sesion.jsx';
@@ -322,6 +323,8 @@ function Configuracion() {
           <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>
         </div>
       )}
+      <hr className="my-5 border-slate-100" />
+      <VersionInstalada />
     </Tarjeta>
   );
 }

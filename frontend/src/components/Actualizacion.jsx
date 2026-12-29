@@ -1,21 +1,38 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../api/cliente.js';
+import { useSesion } from '../context/Sesion.jsx';
 import { Aviso, Boton, Modal } from './ui.jsx';
 
 const ESPERA_MAXIMA = 15 * 60 * 1000;
 
-/** Avisa arriba de todo si hay una versión nueva, y deja actualizar. Solo dueño y soporte. */
-export function useActualizacion(habilitada) {
+/** Franja que aparece solo si hay una versión nueva. Para el dueño y soporte. */
+export function AvisoActualizacion() {
   const [nueva, setNueva] = useState(null);
   const [abierta, setAbierta] = useState(false);
+
+  // Se busca en silencio: sin internet Gancho funciona igual y no molesta.
+  useEffect(() => {
+    api.post('/actualizacion/buscar').then((r) => setNueva(r.nueva), () => {});
+  }, []);
+
+  if (!nueva) return null;
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 bg-blue-50 px-4 py-2 text-sm">
+      <span>Hay una versión nueva de Gancho ({nueva}).</span>
+      <Boton tipo="enlace" onClick={() => setAbierta(true)}>
+        Actualizar
+      </Boton>
+      {abierta && <ModalActualizar nueva={nueva} onCerrar={() => setAbierta(false)} />}
+    </div>
+  );
+}
+
+/** Versión instalada y botón para buscar una nueva en el momento. */
+export function VersionInstalada() {
+  const { version } = useSesion();
+  const [nueva, setNueva] = useState(null);
   const [mensaje, setMensaje] = useState(null);
   const [buscando, setBuscando] = useState(false);
-
-  // Al entrar se busca en silencio: sin internet Gancho funciona igual y no molesta.
-  useEffect(() => {
-    if (!habilitada) return;
-    api.post('/actualizacion/buscar').then((r) => setNueva(r.nueva), () => {});
-  }, [habilitada]);
 
   async function buscar() {
     setBuscando(true);
@@ -23,40 +40,26 @@ export function useActualizacion(habilitada) {
     try {
       const r = await api.post('/actualizacion/buscar', { forzar: true });
       setNueva(r.nueva);
-      if (r.nueva) setAbierta(true);
-      else setMensaje('Ya tenés la última versión.');
+      if (!r.nueva) setMensaje({ tipo: 'ok', texto: 'Ya tenés la última versión.' });
     } catch (e) {
-      setMensaje(e.message);
+      setMensaje({ tipo: 'error', texto: e.message });
     } finally {
       setBuscando(false);
     }
   }
 
-  const cerrar = useCallback(() => setAbierta(false), []);
-  if (!habilitada) return {};
-  return {
-    aviso: (
-      <>
-        {nueva && (
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 bg-blue-50 px-4 py-2 text-sm">
-            <span>Hay una versión nueva de Gancho ({nueva}).</span>
-            <Boton tipo="enlace" onClick={() => setAbierta(true)}>
-              Actualizar
-            </Boton>
-          </div>
-        )}
-        {abierta && <ModalActualizar nueva={nueva} onCerrar={cerrar} />}
-      </>
-    ),
-    boton: (
-      <div className="mt-1" role="status">
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+        <span className="text-slate-500">Gancho {version}</span>
         <Boton tipo="enlace" onClick={buscar} disabled={buscando}>
           {buscando ? 'Buscando…' : 'Buscar actualizaciones'}
         </Boton>
-        {mensaje && <p>{mensaje}</p>}
       </div>
-    ),
-  };
+      {mensaje && <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>}
+      {nueva && <ModalActualizar nueva={nueva} onCerrar={() => setNueva(null)} />}
+    </div>
+  );
 }
 
 function ModalActualizar({ nueva, onCerrar }) {

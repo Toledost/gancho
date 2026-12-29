@@ -63,6 +63,6 @@ Monorepo con npm workspaces: instalar con `npm install <paquete> -w backend` (o 
 
 ## Al terminar un cambio
 
-Antes de subir a `main`, correr `npm run publicar` (tests, build y versión +0.0.1) y poner la versión en el commit: `feat: ...; versión 0.2.1`. La versión vive en el `package.json` de la raíz y se ve al pie de todas las pantallas (`Firma.jsx`), para saber si una carnicería está actualizada. No subirla desde `build`: el instalador lo corre en cada PC.
+Antes de subir a `main`, correr `npm run publicar` (tests, build y versión +0.0.1) y poner la versión en el commit: `feat: ...; versión 0.2.1`. La versión vive en el `package.json` de la raíz y se ve en el ingreso (con la firma), en la configuración del dueño y en `/soporte`, para saber si una carnicería está actualizada. En las pantallas de trabajo no va: molestaba. No subirla desde `build`: el instalador lo corre en cada PC.
 
 Correr `npm test`; si tocaste la interfaz, también `npm run build` y probarla en el navegador. Si aprendiste algo no obvio o se decidió una regla de negocio, sumarlo acá.

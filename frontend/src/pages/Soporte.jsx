@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api, useDatos } from '../api/cliente.js';
-import Firma from '../components/Firma.jsx';
+import { VersionInstalada } from '../components/Actualizacion.jsx';
 import TablaUsuarios from '../components/TablaUsuarios.jsx';
 import { Aviso, Boton, Campo, Formulario, Tarjeta } from '../components/ui.jsx';
 import { useSesion } from '../context/Sesion.jsx';
@@ -16,7 +16,6 @@ export function LoginSoporte() {
           <Campo etiqueta="Contraseña" name="password" type="password" required />
         </Formulario>
       </Tarjeta>
-      <Firma />
     </main>
   );
 }
@@ -44,7 +43,6 @@ export default function Soporte() {
         {e && (
           <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
             {[
-              ['Versión de Gancho', e.version],
               ['Versión de la base', e.version_db],
               ['Integridad', e.integridad],
               ['Tamaño', `${Math.round(e.tamano_db / 1024)} KB`],
@@ -61,6 +59,8 @@ export default function Soporte() {
             ))}
           </dl>
         )}
+        <hr className="my-5 border-slate-100" />
+        <VersionInstalada />
       </Tarjeta>
       <TablaUsuarios titulo="Usuarios" permiteAdmin />
       <Tarjeta titulo="Auditoría" className="lg:col-span-2">

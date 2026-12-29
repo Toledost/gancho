@@ -23,7 +23,7 @@ export default function MediasReses() {
       {datos?.medias.length === 0 && <p className="text-slate-500">Todavía no cargaste ninguna media res.</p>}
       {datos?.medias.length > 0 && (
         <div className="overflow-x-auto">
-          <table className="tabla">
+          <table className="tabla fichas">
             <thead>
               <tr>
                 <th>N°</th>
@@ -41,28 +41,35 @@ export default function MediasReses() {
             <tbody>
               {datos.medias.map((m) => (
                 <tr key={m.id} className={m.estado === 'anulada' ? 'text-slate-400' : ''}>
-                  <td className="font-bold">{m.numero}</td>
-                  <td>{fecha(m.fecha_ingreso)}</td>
-                  <td>{m.proveedor || '—'}</td>
-                  <td className="text-right whitespace-nowrap">{kg(m.kg_entrada_g)}</td>
+                  <td className="ficha-titulo font-bold">
+                    <span className="lg:hidden">N° </span>
+                    {m.numero}
+                    <small className="ml-2 font-normal text-slate-500 lg:hidden">
+                      {fecha(m.fecha_ingreso)}
+                      {m.proveedor && ` · ${m.proveedor}`}
+                    </small>
+                  </td>
+                  <td className="ficha-oculta">{fecha(m.fecha_ingreso)}</td>
+                  <td className="ficha-oculta">{m.proveedor || '—'}</td>
+                  <td data-t="Entró" className="text-right whitespace-nowrap">{kg(m.kg_entrada_g)}</td>
                   {m.rinde_pct === null ? (
-                    <td colSpan={3} className="text-center text-slate-500">
+                    <td colSpan={3} className="text-center text-slate-500 max-lg:col-span-2 max-lg:self-end">
                       {m.estado === 'anulada' ? 'Anulada' : 'Falta el desposte'}
                     </td>
                   ) : (
                     <>
-                      <td className="text-right font-bold whitespace-nowrap text-azul">{kg(m.rendido_g)}</td>
-                      <td className="text-right whitespace-nowrap">{pct(m.rinde_pct)}</td>
-                      <td className="text-right whitespace-nowrap">{kg(m.merma_g)}</td>
+                      <td data-t="Rindió" className="text-right font-bold whitespace-nowrap text-azul">{kg(m.rendido_g)}</td>
+                      <td data-t="Rinde" className="text-right whitespace-nowrap">{pct(m.rinde_pct)}</td>
+                      <td data-t="Merma" className="text-right whitespace-nowrap">{kg(m.merma_g)}</td>
                     </>
                   )}
-                  <td className="text-right whitespace-nowrap">{pesos(m.costo_kg_entrada_c)}</td>
-                  <td className="text-right whitespace-nowrap">
+                  <td data-t="Pagaste/kg" className="text-right whitespace-nowrap">{pesos(m.costo_kg_entrada_c)}</td>
+                  <td data-t="Costo real/kg" className="text-right whitespace-nowrap">
                     {m.costo_kg_rendido_c === null ? '—' : pesos(m.costo_kg_rendido_c)}
                   </td>
-                  <td>
+                  <td className="ficha-entera">
                     {m.estado !== 'anulada' && (
-                      <span className="flex justify-end gap-3">
+                      <span className="flex gap-6 lg:justify-end lg:gap-3">
                         <Boton tipo="enlace" onClick={() => abrirDesposte(m)}>
                           Desposte
                         </Boton>
@@ -168,7 +175,7 @@ function Desposte({ media, cortes, onCerrar, onListo }) {
               : `${pct((rendido / media.kg_entrada_g) * 100)} · merma ${kg(media.kg_entrada_g - rendido)}`}
           </span>
         </div>
-        <div className="grid max-h-[50vh] gap-x-6 gap-y-2 overflow-y-auto p-1 sm:grid-cols-2">
+        <div className="grid gap-x-6 gap-y-2 p-1 sm:max-h-[50vh] sm:grid-cols-2 sm:overflow-y-auto">
           {lista.map((c, i) => (
             <label key={c.id} className="flex items-center justify-between gap-3">
               <span>{c.nombre}</span>

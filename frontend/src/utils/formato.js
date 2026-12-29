@@ -8,8 +8,9 @@ const PCT = numero(1, 1);
 
 export const kg = (g) => `${KG.format(g / 1000)} kg`;
 export const cantidad = (n, unidad) => (unidad === 'kg' ? kg(n) : `${n} u.`);
+// Espacio fijo: que el "$" no quede solo al final de un renglón.
 export const pesos = (c) =>
-  `${c < 0 ? '-' : ''}$ ${(c % 100 ? PESOS_CENTAVOS : PESOS).format(Math.abs(c) / 100)}`;
+  `${c < 0 ? '-' : ''}$\u00a0${(c % 100 ? PESOS_CENTAVOS : PESOS).format(Math.abs(c) / 100)}`;
 export const pct = (n) => `${PCT.format(n)} %`;
 
 /** '2026-03-05 14:20:00' → '05/03 14:20' */

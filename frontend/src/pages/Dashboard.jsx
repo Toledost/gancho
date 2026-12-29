@@ -22,7 +22,7 @@ export default function Dashboard() {
       </div>
       <Aviso>{error}</Aviso>
       {datos && (
-        <div className="grid items-start gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
           <TarjetaMedia medias={datos.medias_reses} />
           <TarjetaStock cortes={datos.cortes} />
           <TarjetaRitmo cortes={datos.cortes} />
@@ -56,7 +56,7 @@ function TarjetaMedia({ medias }) {
             aria-label="Elegir media res"
             value={m.id}
             onChange={(e) => setElegida(Number(e.target.value))}
-            className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm"
+            className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm any-pointer-coarse:py-2 any-pointer-coarse:text-base"
           >
             {medias.map((x) => (
               <option key={x.id} value={x.id}>

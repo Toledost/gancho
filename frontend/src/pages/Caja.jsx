@@ -31,7 +31,7 @@ export default function Caja() {
       {seccion === 'caja' && <SeccionCaja esAdmin />}
       {seccion === 'turnos' && <Cierres />}
       {seccion === 'usuarios' && (
-        <div className="grid items-start gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
           <TablaUsuarios titulo="Empleados" />
           <Configuracion />
         </div>
@@ -44,7 +44,7 @@ function SeccionCaja({ esAdmin = false }) {
   const { datos: turno, error, recargar } = useDatos('/caja/actual');
   const [cierre, setCierre] = useState(null);
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[24rem_1fr]">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[24rem_1fr]">
       <div className="space-y-6">
         <Aviso>{error}</Aviso>
         {cierre && (
@@ -97,9 +97,9 @@ function Turno({ turno, onCambio, onCerrado }) {
           <Fila key={m.id} titulo={m.motivo} valor={m.tipo === 'retiro' ? -m.monto_c : m.monto_c} />
         ))}
       </dl>
-      <div className="my-5 flex items-baseline justify-between gap-2 rounded-2xl bg-azul p-5 text-white">
+      <div className="my-5 flex flex-wrap items-baseline justify-between gap-2 rounded-2xl bg-azul p-5 text-white">
         <span>Efectivo en caja</span>
-        <span className="text-2xl font-bold tabular-nums">{pesos(turno.efectivo_esperado_c)}</span>
+        <span className="text-2xl font-bold whitespace-nowrap tabular-nums">{pesos(turno.efectivo_esperado_c)}</span>
       </div>
       <div className="flex gap-2">
         <Boton tipo="suave" className="flex-1" onClick={() => setAbierto('movimiento')}>
@@ -169,9 +169,9 @@ function Ventas({ esAdmin, onAnulada }) {
       titulo={esAdmin ? 'Ventas' : 'Mis ventas de este turno'}
       accion={
         esAdmin && (
-          <span className="flex items-center gap-2 text-sm">
-            <input type="date" aria-label="Desde" value={desde} onChange={(e) => e.target.value && setDesde(e.target.value)} className="campo py-1.5!" />
-            <input type="date" aria-label="Hasta" value={hasta} onChange={(e) => e.target.value && setHasta(e.target.value)} className="campo py-1.5!" />
+          <span className="flex w-full gap-2 text-sm sm:w-auto">
+            <input type="date" aria-label="Desde" value={desde} onChange={(e) => e.target.value && setDesde(e.target.value)} className="campo min-w-0 px-2! py-1.5!" />
+            <input type="date" aria-label="Hasta" value={hasta} onChange={(e) => e.target.value && setHasta(e.target.value)} className="campo min-w-0 px-2! py-1.5!" />
           </span>
         )
       }
@@ -188,7 +188,7 @@ function Ventas({ esAdmin, onAnulada }) {
               </>
             )}
           </p>
-          <ul className="max-h-[65vh] divide-y divide-slate-100 overflow-y-auto">
+          <ul className="divide-y divide-slate-100 lg:max-h-[65vh] lg:overflow-y-auto">
             {datos.ventas.map((v) => (
               <li key={v.id} className={`flex items-start justify-between gap-4 py-3 ${v.estado === 'anulada' ? 'text-slate-400' : ''}`}>
                 <div>
@@ -243,7 +243,7 @@ function Cierres() {
     <Tarjeta titulo="Cierres de caja">
       <Aviso>{error}</Aviso>
       <div className="overflow-x-auto">
-        <table className="tabla">
+        <table className="tabla fichas fichas-2">
           <thead>
             <tr>
               <th>Apertura</th>
@@ -259,14 +259,14 @@ function Cierres() {
           <tbody>
             {datos?.map((t) => (
               <tr key={t.id}>
-                <td>{fechaHora(t.abierto_en)}</td>
-                <td>{t.cerrado_en ? fechaHora(t.cerrado_en) : 'Abierta'}</td>
-                <td>{t.usuario_apertura}</td>
-                <td>{t.usuario_cierre ?? '—'}</td>
-                <td className="text-right font-semibold">{pesos(t.total_ventas_c)}</td>
-                <td className="text-right">{t.cerrado_en ? pesos(t.efectivo_esperado_c) : '—'}</td>
-                <td className="text-right">{t.cerrado_en ? pesos(t.efectivo_contado_c) : '—'}</td>
-                <td className={`text-right font-semibold ${t.diferencia_c < 0 ? 'text-red-600' : ''}`}>
+                <td data-t="Apertura">{fechaHora(t.abierto_en)}</td>
+                <td data-t="Cierre">{t.cerrado_en ? fechaHora(t.cerrado_en) : 'Abierta'}</td>
+                <td data-t="Abrió">{t.usuario_apertura}</td>
+                <td data-t="Cerró">{t.usuario_cierre ?? '—'}</td>
+                <td data-t="Ventas" className="text-right font-semibold">{pesos(t.total_ventas_c)}</td>
+                <td data-t="Esperado" className="text-right">{t.cerrado_en ? pesos(t.efectivo_esperado_c) : '—'}</td>
+                <td data-t="Contado" className="text-right">{t.cerrado_en ? pesos(t.efectivo_contado_c) : '—'}</td>
+                <td data-t="Diferencia" className={`text-right font-semibold ${t.diferencia_c < 0 ? 'text-red-600' : ''}`}>
                   {t.cerrado_en ? pesos(t.diferencia_c) : '—'}
                 </td>
               </tr>

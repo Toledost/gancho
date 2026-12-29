@@ -23,7 +23,7 @@ const ESTILOS = {
 };
 
 export function Boton({ tipo = 'primario', className = '', ...props }) {
-  const tamano = tipo.startsWith('enlace') ? 'text-sm font-medium' : 'rounded-xl px-4 py-2.5 font-semibold';
+  const tamano = tipo.startsWith('enlace') ? 'text-sm font-medium any-pointer-coarse:py-2.5' : 'rounded-xl px-4 py-2.5 font-semibold';
   return (
     <button
       type="button"
@@ -79,7 +79,7 @@ export function Opciones({ opciones, valor, onCambio, etiqueta }) {
           type="button"
           aria-pressed={v === valor}
           onClick={() => onCambio(v)}
-          className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+          className={`rounded-lg px-3 py-1.5 text-sm font-medium transition any-pointer-coarse:py-2 ${
             v === valor ? 'bg-white text-azul shadow-sm' : 'text-slate-600 hover:text-tinta'
           }`}
         >
@@ -109,11 +109,11 @@ export function Modal({ titulo, ancho = 'max-w-md', onCerrar, children }) {
         e.preventDefault();
         onCerrar();
       }}
-      className={`m-auto w-[calc(100%-2rem)] ${ancho} rounded-3xl bg-white p-6 text-tinta shadow-xl backdrop:bg-slate-900/40`}
+      className={`m-auto max-h-[calc(100dvh-1rem)] w-[calc(100%-2rem)] ${ancho} rounded-3xl bg-white p-4 sm:p-6 text-tinta shadow-xl backdrop:bg-slate-900/40`}
     >
-      <header className="mb-5 flex items-center justify-between gap-4">
+      <header className="mb-3 flex items-center justify-between gap-4 sm:mb-5">
         <h2 className="text-lg font-bold">{titulo}</h2>
-        <button type="button" onClick={onCerrar} aria-label="Cerrar" className="px-2 text-2xl leading-none text-slate-400 hover:text-tinta">
+        <button type="button" onClick={onCerrar} aria-label="Cerrar" className="-m-2 p-3 text-2xl leading-none text-slate-400 hover:text-tinta">
           ×
         </button>
       </header>
@@ -142,7 +142,7 @@ export function Formulario({ onGuardar, onCancelar, boton = 'Guardar', tipoBoton
   }
 
   return (
-    <form onSubmit={enviar} className="space-y-4">
+    <form onSubmit={enviar} className="space-y-3 sm:space-y-4">
       {children}
       <Aviso>{error}</Aviso>
       <div className="flex justify-end gap-2">

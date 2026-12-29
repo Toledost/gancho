@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { api, useDatos } from '../api/cliente.js';
 import AbrirCaja from '../components/AbrirCaja.jsx';
 import { Aviso, Boton, Formulario, Modal, Opciones, Tarjeta } from '../components/ui.jsx';
@@ -11,6 +11,9 @@ const MEDIOS = [
   ['qr', 'QR'],
 ];
 
+// Con pantalla táctil, el foco automático abriría el teclado y taparía los cortes.
+const CON_TECLADO = matchMedia('(pointer: fine)').matches;
+
 const normalizar = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 export default function Vender() {
@@ -22,6 +25,7 @@ export default function Vender() {
   const [medio, setMedio] = useState('efectivo');
   const [mensaje, setMensaje] = useState(null);
   const [cobrando, setCobrando] = useState(false);
+  const venta = useRef(null);
 
   if (caja.error || error) return <Aviso>{caja.error ?? error}</Aviso>;
   if (caja.datos === undefined || !cortes) return null;
@@ -41,7 +45,7 @@ export default function Vender() {
   async function cobrar() {
     setCobrando(true);
     try {
-      const venta = await api.post('/ventas', {
+      const hecha = await api.post('/ventas', {
         medio_pago: medio,
         total_esperado_c: total,
         items: items.map(({ corte, cantidad: n, importe_c }) =>
@@ -51,9 +55,9 @@ export default function Vender() {
       setItems([]);
       setMedio('efectivo');
       setMensaje(
-        venta.avisos.length
-          ? { tipo: 'alerta', texto: `Venta registrada. ${venta.avisos.join('. ')}.` }
-          : { tipo: 'ok', texto: `Venta registrada: ${pesos(venta.total_c)}` },
+        hecha.avisos.length
+          ? { tipo: 'alerta', texto: `Venta registrada. ${hecha.avisos.join('. ')}.` }
+          : { tipo: 'ok', texto: `Venta registrada: ${pesos(hecha.total_c)}` },
       );
       recargar();
     } catch (e) {
@@ -77,14 +81,14 @@ export default function Vender() {
   }
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[1fr_24rem]">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_24rem]">
       <div>
         <input
           type="search"
           aria-label="Buscar corte"
-          placeholder="Buscar por nombre o código, y Enter"
+          placeholder={CON_TECLADO ? 'Buscar por nombre o código, y Enter' : 'Buscar por nombre o código'}
           className="campo mb-4"
-          autoFocus
+          autoFocus={CON_TECLADO}
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
           onKeyDown={(e) => {
@@ -114,65 +118,78 @@ export default function Vender() {
           ))}
         </div>
         {!visibles.length && <p className="text-slate-500">No hay cortes que coincidan.</p>}
+        {/* En el celular la venta queda debajo de los cortes: esta barra la tiene siempre a mano. */}
+        {items.length > 0 && (
+          <button
+            type="button"
+            onClick={() => venta.current.scrollIntoView({ behavior: 'smooth' })}
+            className="sticky bottom-3 mt-4 flex w-full items-center justify-between rounded-2xl bg-azul px-5 py-4 text-white shadow-lg lg:hidden"
+          >
+            <span className="font-semibold">Ver venta ({items.length})</span>
+            <span className="text-xl font-bold tabular-nums">{pesos(total)}</span>
+          </button>
+        )}
       </div>
 
-      <Tarjeta titulo="Venta actual" className="lg:sticky lg:top-24">
-        {items.length ? (
-          <ul className="mb-4 divide-y divide-slate-100">
-            {items.map((i) => (
-              <li key={i.clave} className="flex items-center justify-between gap-3 py-2.5 tabular-nums">
-                <span>
-                  <span className="block font-medium">{i.corte.nombre}</span>
-                  <span className="text-sm text-slate-500">{cantidad(i.cantidad, i.corte.unidad)}</span>
-                </span>
-                <span className="flex items-center gap-3 font-semibold">
-                  {pesos(i.subtotal_c)}
-                  <button
-                    type="button"
-                    aria-label={`Quitar ${i.corte.nombre}`}
-                    onClick={() => setItems(items.filter((x) => x !== i))}
-                    className="px-1 text-xl leading-none text-slate-400 hover:text-red-600"
-                  >
-                    ×
-                  </button>
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="mb-4 text-sm text-slate-500">Elegí un corte para empezar.</p>
-        )}
+      <div ref={venta} className="scroll-mt-32 lg:sticky lg:top-24">
+        <Tarjeta titulo="Venta actual">
+          {items.length ? (
+            <ul className="mb-4 divide-y divide-slate-100">
+              {items.map((i) => (
+                <li key={i.clave} className="flex items-center justify-between gap-3 py-2.5 tabular-nums">
+                  <span>
+                    <span className="block font-medium">{i.corte.nombre}</span>
+                    <span className="text-sm text-slate-500">{cantidad(i.cantidad, i.corte.unidad)}</span>
+                  </span>
+                  <span className="flex items-center gap-3 font-semibold">
+                    {pesos(i.subtotal_c)}
+                    <button
+                      type="button"
+                      aria-label={`Quitar ${i.corte.nombre}`}
+                      onClick={() => setItems(items.filter((x) => x !== i))}
+                      className="-mr-2 px-3 py-2 text-xl leading-none text-slate-400 hover:text-red-600"
+                    >
+                      ×
+                    </button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mb-4 text-sm text-slate-500">Elegí un corte para empezar.</p>
+          )}
 
-        <div className="mb-4 grid grid-cols-2 gap-2">
-          {MEDIOS.map(([v, t]) => (
-            <button
-              key={v}
-              type="button"
-              aria-pressed={v === medio}
-              onClick={() => setMedio(v)}
-              className={`rounded-xl border py-2.5 text-sm font-semibold transition ${
-                v === medio ? 'border-azul bg-blue-50 text-azul' : 'border-slate-200 hover:border-slate-400'
-              }`}
-            >
-              {t}
-            </button>
-          ))}
-        </div>
-        <button
-          type="button"
-          onClick={cobrar}
-          disabled={!items.length || cobrando}
-          className="flex w-full items-center justify-between rounded-2xl bg-azul p-5 text-white transition hover:bg-azul-claro disabled:opacity-40"
-        >
-          <span className="font-semibold">{cobrando ? 'Registrando…' : 'Cobrar'}</span>
-          <span className="text-2xl font-bold tabular-nums">{pesos(total)}</span>
-        </button>
-        {mensaje && (
-          <div className="mt-4">
-            <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>
+          <div className="mb-4 grid grid-cols-2 gap-2">
+            {MEDIOS.map(([v, t]) => (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={v === medio}
+                onClick={() => setMedio(v)}
+                className={`rounded-xl border py-2.5 text-sm font-semibold transition ${
+                  v === medio ? 'border-azul bg-blue-50 text-azul' : 'border-slate-200 hover:border-slate-400'
+                }`}
+              >
+                {t}
+              </button>
+            ))}
           </div>
-        )}
-      </Tarjeta>
+          <button
+            type="button"
+            onClick={cobrar}
+            disabled={!items.length || cobrando}
+            className="flex w-full items-center justify-between rounded-2xl bg-azul p-5 text-white transition hover:bg-azul-claro disabled:opacity-40"
+          >
+            <span className="font-semibold">{cobrando ? 'Registrando…' : 'Cobrar'}</span>
+            <span className="text-2xl font-bold tabular-nums">{pesos(total)}</span>
+          </button>
+          {mensaje && (
+            <div className="mt-4">
+              <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>
+            </div>
+          )}
+        </Tarjeta>
+      </div>
 
       {elegido && <CargarCantidad corte={elegido} onAgregar={agregar} onCerrar={() => setElegido(null)} />}
     </div>

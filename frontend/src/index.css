@@ -36,4 +36,36 @@
   .tabla td {
     @apply border-t border-slate-100 py-2.5 pr-3;
   }
+
+  /* En celular y tablet cada fila pasa a ser una ficha: sin columnas escondidas a la derecha.
+     El título de cada dato sale de data-t. */
+  @media (width < 64rem) {
+    .fichas thead {
+      display: none;
+    }
+    .fichas tr {
+      @apply grid grid-cols-3 gap-x-3 gap-y-3 border-t border-slate-200 py-4;
+    }
+    .fichas.fichas-2 tr {
+      @apply grid-cols-2;
+    }
+    .fichas td {
+      @apply min-w-0 border-0 p-0;
+      text-align: left !important;
+    }
+    .fichas td[data-t]::before {
+      content: attr(data-t);
+      @apply block text-xs font-normal text-slate-500;
+    }
+    .fichas .ficha-entera {
+      grid-column: 1 / -1;
+    }
+    .fichas .ficha-titulo {
+      grid-column: 1 / -1;
+      @apply text-base;
+    }
+    .fichas .ficha-oculta {
+      display: none;
+    }
+  }
 }

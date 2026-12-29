@@ -40,7 +40,7 @@ export default function Cortes() {
       titulo="Cortes y stock"
       accion={
         esAdmin && (
-          <span className="flex items-center gap-4">
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <label className="flex items-center gap-2 text-sm text-slate-600">
               <input type="checkbox" checked={inactivos} onChange={(e) => setInactivos(e.target.checked)} className="accent-azul" />
               Ver dados de baja
@@ -52,7 +52,7 @@ export default function Cortes() {
     >
       <Aviso>{error}</Aviso>
       <div className="overflow-x-auto">
-        <table className="tabla">
+        <table className="tabla fichas">
           <thead>
             <tr>
               <th>Código</th>
@@ -67,17 +67,22 @@ export default function Cortes() {
           <tbody>
             {cortes?.map((c) => (
               <tr key={c.id} className={c.activo ? '' : 'text-slate-400'}>
-                <td>{c.plu}</td>
-                <td className="font-semibold">{c.nombre}</td>
-                <td className="capitalize">{c.categoria}</td>
-                <td className="text-right whitespace-nowrap">{pesos(c.precio_c)}</td>
-                {esAdmin && <td className="text-right whitespace-nowrap">{c.costo_c ? pesos(c.costo_c) : '—'}</td>}
-                <td className={`text-right font-bold whitespace-nowrap ${c.stock < 0 ? 'text-red-600' : 'text-azul'}`}>
+                <td className="ficha-oculta">{c.plu}</td>
+                <td className="ficha-titulo font-semibold">
+                  {c.nombre}
+                  <small className="ml-2 font-normal text-slate-500 capitalize lg:hidden">
+                    {c.plu} · {c.categoria}
+                  </small>
+                </td>
+                <td className="ficha-oculta capitalize">{c.categoria}</td>
+                <td data-t="Precio" className="text-right whitespace-nowrap">{pesos(c.precio_c)}</td>
+                {esAdmin && <td data-t="Costo" className="text-right whitespace-nowrap">{c.costo_c ? pesos(c.costo_c) : '—'}</td>}
+                <td data-t="Stock" className={`text-right font-bold whitespace-nowrap ${c.stock < 0 ? 'text-red-600' : 'text-azul'}`}>
                   {cantidad(c.stock, c.unidad)}
                 </td>
                 {esAdmin && (
-                  <td>
-                    <span className="flex justify-end gap-3">
+                  <td className="ficha-entera">
+                    <span className="flex justify-between gap-3 lg:justify-end">
                       {[
                         ['editar', 'Editar'],
                         ['compra', 'Compra'],
@@ -223,7 +228,7 @@ function Historial({ corte, onCerrar }) {
     <Modal titulo={`Historial de ${corte.nombre}`} ancho="max-w-2xl" onCerrar={onCerrar}>
       <Aviso>{error}</Aviso>
       <div className="max-h-[60vh] overflow-auto">
-        <table className="tabla">
+        <table className="tabla fichas">
           <thead>
             <tr>
               <th>Fecha</th>
@@ -236,17 +241,17 @@ function Historial({ corte, onCerrar }) {
           <tbody>
             {datos?.map((m) => (
               <tr key={m.id}>
-                <td className="whitespace-nowrap">{fechaHora(m.fecha)}</td>
-                <td>
+                <td data-t="Fecha" className="whitespace-nowrap">{fechaHora(m.fecha)}</td>
+                <td className="order-first ficha-titulo lg:order-none">
                   {TIPOS[m.tipo]}
                   {m.motivo && <span className="block text-xs text-slate-500">{m.motivo}</span>}
                 </td>
-                <td>{m.usuario}</td>
-                <td className={`text-right whitespace-nowrap ${m.cantidad < 0 ? '' : 'font-semibold text-azul'}`}>
+                <td className="ficha-oculta">{m.usuario}</td>
+                <td data-t="Cantidad" className={`text-right whitespace-nowrap ${m.cantidad < 0 ? '' : 'font-semibold text-azul'}`}>
                   {m.cantidad > 0 && '+'}
                   {cantidad(m.cantidad, corte.unidad)}
                 </td>
-                <td className="text-right whitespace-nowrap">{cantidad(m.stock_resultante, corte.unidad)}</td>
+                <td data-t="Quedó" className="text-right whitespace-nowrap">{cantidad(m.stock_resultante, corte.unidad)}</td>
               </tr>
             ))}
           </tbody>

@@ -54,6 +54,7 @@ Monorepo con npm workspaces: instalar con `npm install <paquete> -w backend` (o 
 - **`Modal`:** `autoFocus` no funciona si el contenido se monta antes de `showModal()`; el foco cae en la "×" y un Enter cierra el diálogo. Por eso los hijos se montan después.
 - **Express 5:** `req.body` es `undefined` si no llega JSON (se normaliza en `app.js`), y el comodín se escribe `/{*ruta}`.
 - **bcrypt:** pasar siempre por `utils/hash.js`, que baja el costo durante `node --test`. Sin eso la suite tarda unas 6 veces más.
+- **Celular:** las tablas anchas usan `.fichas` (`index.css`): bajo 1024 px cada fila es una ficha, y cada `td` lleva su título en `data-t`. Las grillas de una columna van con `grid-cols-1`; sin eso, el contenido las estira y la página se sale. Probar los diálogos con el teclado abierto.
 - **Lectura de números:** en kilos `1.250` es 1,25 kg; en pesos `5.000` es cinco mil. Usar `leerKg` y `leerPesos`, no `Number()`.
 - **Los `.bat`** tienen que conservar los finales de línea CRLF (ver `.gitattributes`).
 - **`.npmrc` con `ignore-scripts=true` es necesario.** `better-sqlite3` 13 ya trae su binario, pero al instalar desde el lockfile npm intenta recompilarlo y falla sin Python. No se nota si `node_modules` ya existe: probar siempre la instalación en una carpeta limpia.

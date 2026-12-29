@@ -12,7 +12,7 @@ export function FranjaDemo() {
     <div className="flex flex-wrap items-center justify-center gap-x-4 bg-tinta px-4 py-1.5 text-xs font-medium text-white">
       <span>Modo demostración: los datos no son reales</span>
       {usuario.rol !== 'cajero' && (
-        <button type="button" onClick={() => setAbierta(true)} className="underline hover:no-underline">
+        <button type="button" onClick={() => setAbierta(true)} className="underline hover:no-underline any-pointer-coarse:py-2">
           Pasar a los datos reales
         </button>
       )}

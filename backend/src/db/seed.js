@@ -19,7 +19,10 @@ export function seedBase(db, config) {
   if (!existe('admin')) {
     db.prepare(
       `INSERT INTO usuarios (nombre, rol, pin_hash, debe_cambiar_pin)
-       VALUES ('Dueño', 'admin', ?, 1)`,
-    ).run(hashear('0000'));
+       VALUES (?, 'admin', ?, 1)`,
+    ).run(config.nombreDueno ?? 'Dueño', hashear('0000'));
+    if (config.nombreNegocio) {
+      db.prepare("UPDATE configuracion SET valor = ? WHERE clave = 'nombre_negocio'").run(config.nombreNegocio);
+    }
   }
 }

@@ -20,6 +20,9 @@ export function cargarConfig() {
     dirBackups: path.join(dirDatos, 'backups'),
     dirBackupsExtra: env.BACKUP_DIR_EXTRA?.trim() || null,
     dirFrontend: path.join(RAIZ, 'frontend', 'dist'),
+    // Solo se usan al crear la base; después se cambian desde la app.
+    nombreNegocio: env.NOMBRE_NEGOCIO?.trim() || null,
+    nombreDueno: env.NOMBRE_DUENO?.trim() || null,
     soporteUsuario: env.SOPORTE_USUARIO || 'soporte',
     soportePassword: env.SOPORTE_PASSWORD || PASSWORD_POR_DEFECTO,
   };

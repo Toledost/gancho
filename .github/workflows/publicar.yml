@@ -1,0 +1,73 @@
+# Al subir a main una versión nueva: tests, Instalar-Gancho.exe, prueba de instalación y release.
+# Si la versión ya tiene release, no hace nada. Si algo falla, no se publica.
+name: Publicar instalador
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # botón "Run workflow", para reintentar
+
+permissions:
+  contents: write
+
+# De a una, para que "latest" no termine apuntando a una versión anterior.
+concurrency:
+  group: publicar
+
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-2022 # trae Inno Setup 6
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Ver si la versión ya está publicada
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          publicadas=$(gh release list --limit 1000 --json tagName --jq '.[].tagName')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if grep -qxF "v$version" <<< "$publicadas"; then
+            echo "nueva=no" >> "$GITHUB_OUTPUT"
+            echo "::notice::La versión $version ya tiene release: no hay nada que publicar."
+          else
+            echo "nueva=si" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v7
+        if: steps.version.outputs.nueva == 'si'
+        with:
+          node-version: 22
+
+      - name: Tests
+        if: steps.version.outputs.nueva == 'si'
+        run: |
+          npm ci --no-fund --no-audit
+          npm test
+
+      - name: Armar el instalador
+        if: steps.version.outputs.nueva == 'si'
+        run: npm run exe
+
+      - name: Instalar y abrir Gancho, para probar el .exe
+        if: steps.version.outputs.nueva == 'si'
+        run: npm run probar-exe
+
+      - name: Publicar la release
+        if: steps.version.outputs.nueva == 'si'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: >
+          gh release create "v$VERSION" salida/Instalar-Gancho.exe
+          --target "$GITHUB_SHA" --title "Gancho $VERSION" --generate-notes --latest

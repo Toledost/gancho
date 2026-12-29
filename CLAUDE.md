@@ -65,6 +65,7 @@ Monorepo con npm workspaces: instalar con `npm install <paquete> -w backend` (o 
 - **Al lanzar otro Gancho desde el servidor** pasar `env: entornoLimpio()`: `loadEnvFile` no pisa variables existentes, y el hijo ignoraría lo que cambió en el `.env`.
 - **`Instalar-Gancho.exe`** (`instalador/`): copia todo ya compilado, con Node en `node/`, y delega la configuración en `instalar.ps1 -DesdeExe`. Los datos van por variables `GANCHO_*`, no como argumentos, por la clave y las comillas. Los `.bat` y `.ps1` usan `node/` si existe. `gancho.iss` va en UTF-8 con BOM.
 - **Probar el `.exe`** sin tocar el escritorio: `/VERYSILENT /SUPPRESSMSGBOXES /SINACCESOS=1 /DIR=<temporal> /CLAVE=<clave>`, con un PATH sin Node.
+- **Release automático** (`.github/workflows/publicar.yml`): cada push a `main` cuya versión no tenga release arma el `.exe`, lo prueba (`npm run probar-exe`) y lo publica. El archivo se tiene que llamar siempre `Instalar-Gancho.exe`: de eso depende el link. El aviso de actualización de las carnicerías sale de `main` y no espera a que esto termine bien.
 - **Probar el instalador:** `instalar.ps1 -Carpeta <temporal> -SinPreguntas -SinAbrir`, y `desinstalar.ps1 -Carpeta <temporal> -Respaldo <otra> -SinPreguntas`.
 - **`desinstalar.ps1`** nunca borra datos: los copia, verifica y recién ahí borra. Se niega a correr sobre una carpeta con `.git`.
 

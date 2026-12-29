@@ -93,12 +93,13 @@ npm test             # tests del backend
 npm run build        # compila la interfaz en frontend/dist
 npm start            # producción local: la API sirve la interfaz compilada
 npm run exe          # arma salida/Instalar-Gancho.exe (necesita Inno Setup 6)
+npm run probar-exe   # lo instala en una carpeta temporal y comprueba que abra
 ```
 
 Requiere [Node.js](https://nodejs.org) 22 o superior. Al iniciar, los cambios de base se aplican solos, con un backup previo.
 
 **Lo que se sube a `main` es lo que reciben las carnicerías** la próxima vez que instalen o actualicen. Antes de subir, correr `npm run publicar`: pasa los tests, compila y aumenta la versión.
 
-**Para publicar el instalador:** después de subir a `main`, correr `npm run exe` y adjuntar `salida/Instalar-Gancho.exe` en un [release nuevo](https://github.com/Toledost/gancho/releases/new). El nombre tiene que ser siempre ese, porque de él depende el link de descarga. No hace falta uno por versión: lo ya instalado se actualiza desde `main`.
+**El instalador se publica solo:** al subir una versión nueva a `main`, GitHub corre los tests, arma `Instalar-Gancho.exe`, prueba instalarlo y crea el release con su tag ([publicar.yml](.github/workflows/publicar.yml)). El link de descarga queda apuntando a esa versión. Se sigue en la pestaña [Actions](https://github.com/Toledost/gancho/actions); si algo falla no se publica nada, y se reintenta con **Run workflow**.
 
 Las reglas de negocio y las convenciones del código están en [CLAUDE.md](CLAUDE.md).

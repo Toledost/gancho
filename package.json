@@ -17,7 +17,8 @@
     "start": "npm start -w backend",
     "test": "npm test -w backend",
     "publicar": "npm test && npm run build && node scripts/subir-version.js",
-    "exe": "node instalador/armar-exe.js"
+    "exe": "node instalador/armar-exe.js",
+    "probar-exe": "node instalador/probar-exe.js"
   },
   "devDependencies": {
     "concurrently": "^9.0.0"

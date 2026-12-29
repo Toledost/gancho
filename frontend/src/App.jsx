@@ -1,4 +1,5 @@
 import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import Firma from './components/Firma.jsx';
 import { useSesion } from './context/Sesion.jsx';
 import Caja from './pages/Caja.jsx';
 import CambiarCredencial from './pages/CambiarCredencial.jsx';
@@ -85,6 +86,7 @@ function Marco({ paginas, children }) {
         </div>
       </header>
       <main className="mx-auto max-w-7xl px-4 py-6">{children}</main>
+      <Firma />
     </>
   );
 }

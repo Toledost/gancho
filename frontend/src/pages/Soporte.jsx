@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api, useDatos } from '../api/cliente.js';
+import Firma from '../components/Firma.jsx';
 import TablaUsuarios from '../components/TablaUsuarios.jsx';
 import { Aviso, Boton, Campo, Formulario, Tarjeta } from '../components/ui.jsx';
 import { useSesion } from '../context/Sesion.jsx';
@@ -15,6 +16,7 @@ export function LoginSoporte() {
           <Campo etiqueta="Contraseña" name="password" type="password" required />
         </Formulario>
       </Tarjeta>
+      <Firma />
     </main>
   );
 }

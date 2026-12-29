@@ -1,4 +1,5 @@
 import { api } from '../api/cliente.js';
+import Firma from '../components/Firma.jsx';
 import { Boton, Campo, Formulario, Tarjeta } from '../components/ui.jsx';
 import { useSesion } from '../context/Sesion.jsx';
 
@@ -31,6 +32,7 @@ export default function CambiarCredencial() {
           Salir
         </Boton>
       </Tarjeta>
+      <Firma />
     </main>
   );
 }

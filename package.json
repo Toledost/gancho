@@ -1,6 +1,6 @@
 {
   "name": "gancho",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Gestión local para carnicería: stock, punto de venta y rinde de media res",
   "type": "module",
@@ -15,7 +15,8 @@
     "dev": "concurrently -k -n api,web -c blue,green \"npm run dev -w backend\" \"npm run dev -w frontend\"",
     "build": "npm run build -w frontend",
     "start": "npm start -w backend",
-    "test": "npm test -w backend"
+    "test": "npm test -w backend",
+    "publicar": "npm test && npm run build && node scripts/subir-version.js"
   },
   "devDependencies": {
     "concurrently": "^9.0.0"

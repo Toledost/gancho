@@ -160,11 +160,14 @@ function New-Configuracion($destino) {
   }
 }
 
+function Get-RutaAcceso($lugar, $nombre) { "$([Environment]::GetFolderPath($lugar))\$nombre.lnk" }
+
 function New-Acceso($lugar, $nombre, $programa, $opciones) {
-  $acceso = (New-Object -ComObject WScript.Shell).CreateShortcut("$([Environment]::GetFolderPath($lugar))\$nombre.lnk")
+  $acceso = (New-Object -ComObject WScript.Shell).CreateShortcut((Get-RutaAcceso $lugar $nombre))
   $acceso.TargetPath = $programa
   $acceso.Arguments = $opciones
   $acceso.WorkingDirectory = Split-Path $programa
+  $acceso.IconLocation = "$(Split-Path $programa)\gancho.ico"
   $acceso.WindowStyle = if ($opciones) { 7 } else { 1 }   # 7 = minimizada
   $acceso.Save()
 }
@@ -178,12 +181,22 @@ function Restart-Gancho {
   }
 }
 
-# Hasta la 0.2.4 se creaba este icono. Confundia, y no hace falta en el uso diario.
-function Remove-AccesoDetener($destino) {
-  $lnk = "$([Environment]::GetFolderPath('Desktop'))\Detener Gancho.lnk"
-  if ((Test-Path $lnk) -and (New-Object -ComObject WScript.Shell).CreateShortcut($lnk).TargetPath -ieq "$destino\detener.bat") {
-    Remove-Item $lnk
+# Pone al dia los accesos de versiones anteriores, solo si apuntan a esta instalacion.
+function Update-Accesos($destino) {
+  $shell = New-Object -ComObject WScript.Shell
+  foreach ($lugar in 'Desktop', 'Startup') {
+    $ruta = Get-RutaAcceso $lugar 'Gancho'
+    if (Test-Path $ruta) {
+      $acceso = $shell.CreateShortcut($ruta)
+      if ($acceso.TargetPath -ieq "$destino\iniciar.bat") {
+        $acceso.IconLocation = "$destino\gancho.ico"
+        $acceso.Save()
+      }
+    }
   }
+  # Hasta la 0.2.4 se creaba "Detener Gancho". Confundia, y no hace falta en el uso diario.
+  $ruta = Get-RutaAcceso Desktop 'Detener Gancho'
+  if ((Test-Path $ruta) -and $shell.CreateShortcut($ruta).TargetPath -ieq "$destino\detener.bat") { Remove-Item $ruta }
 }
 
 function Install-Gancho {
@@ -218,7 +231,7 @@ function Install-Gancho {
   }
 
   Write-Host "`nListo: Gancho quedo en $destino" -ForegroundColor Green
-  Remove-AccesoDetener $destino
+  Update-Accesos $destino
   if ($SinAbrir) { return }
   New-Acceso Desktop 'Gancho' "$destino\iniciar.bat" ''
   New-Acceso Startup 'Gancho' "$destino\iniciar.bat" '--inicio'   # arranca con Windows

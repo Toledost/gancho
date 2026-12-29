@@ -44,6 +44,7 @@ Monorepo con npm workspaces: instalar con `npm install <paquete> -w backend` (o 
 - Corregir un desposte revierte el anterior y aplica el nuevo. Cambiar el costo de la media res hace lo mismo.
 - Modo sin login: entra como dueño solo desde la PC del servidor. Las demás siguen pidiendo PIN.
 - Cambiar entre demo y datos reales: `admin` o `superadmin`, reiniciando (`servicios/modo.js`). No se puede pasar a la demo con la caja real abierta. "Reiniciar la demo" conserva usuarios y claves: si no, volvería la clave de soporte de fábrica.
+- `gancho.ico` (accesos directos) es el mismo dibujo que el favicon de `frontend/index.html`: si cambia uno, cambiar el otro.
 - Sin ícono "Detener" en el escritorio: en el uso diario solo se cierra la página.
 - `superadmin` no ve datos del negocio: solo usuarios, backups, auditoría y estado.
 - Fuera del MVP: facturación ARCA, impresora de tickets, balanza y pago con dos medios.

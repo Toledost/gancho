@@ -85,8 +85,8 @@ function ModalModo({ aDemo, onCerrar }) {
                   guardados.
                 </p>
                 <p>
-                  Mientras tanto, en la PC de Gancho aparece una ventana negra que tiene que quedar abierta, y no arranca solo con
-                  Windows.
+                  Mientras uses la demo vas a ver una ventana negra: no la cierres, porque se apaga Gancho. Si apagás la PC,
+                  después abrilo con el ícono del escritorio.
                 </p>
               </>
             ) : (

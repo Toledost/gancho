@@ -151,7 +151,10 @@ test('el superadmin queda oculto, y el admin solo gestiona cajeros', async () =>
 
   const soporte = cliente();
   await ok(soporte.post('/auth/soporte', { usuario: 'soporte', password: 'clave-segura-1' }));
-  assert.equal((await ok(soporte.get('/soporte/estado'))).integridad, 'ok');
+  const sistema = await ok(soporte.get('/soporte/estado'));
+  assert.equal(sistema.integridad, 'ok');
+  assert.match(sistema.version, /^\d+\.\d+\.\d+$/);
+  assert.equal(estado.version, sistema.version);
   assert.equal((await soporte.del(`/usuarios/${idAdmin()}`)).status, 409);
   await ok(soporte.post(`/usuarios/${idAdmin()}/reset`, { nueva: '1234' }));
   assert.equal((await admin.get('/cortes')).status, 401, 'el reset cierra las sesiones abiertas');

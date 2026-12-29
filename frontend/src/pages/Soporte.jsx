@@ -42,6 +42,7 @@ export default function Soporte() {
         {e && (
           <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
             {[
+              ['Versión de Gancho', e.version],
               ['Versión de la base', e.version_db],
               ['Integridad', e.integridad],
               ['Tamaño', `${Math.round(e.tamano_db / 1024)} KB`],

@@ -61,4 +61,6 @@ Monorepo con npm workspaces: instalar con `npm install <paquete> -w backend` (o 
 
 ## Al terminar un cambio
 
+Antes de subir a `main`, aumentar la versión: `npm version minor --no-git-tag-version` (o `patch`) en la raíz. Es la única que cuenta: se muestra en el ingreso y en `/soporte` para saber si una carnicería está actualizada.
+
 Correr `npm test`; si tocaste la interfaz, también `npm run build` y probarla en el navegador. Si aprendiste algo no obvio o se decidió una regla de negocio, sumarlo acá.

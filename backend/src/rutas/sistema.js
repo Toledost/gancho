@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { VERSION } from '../config.js';
 import { versionDb } from '../db/migrar.js';
 import { requiere } from '../middleware/auth.js';
 import { hacerBackup, listarBackups } from '../servicios/backup.js';
@@ -34,6 +35,7 @@ export default ({ db, config }) => {
 
   r.get('/soporte/estado', requiere('superadmin'), (_req, res) =>
     res.json({
+      version: VERSION,
       version_db: versionDb(db),
       version_node: process.version,
       ruta_db: config.rutaDb,

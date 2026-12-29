@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { VERSION } from '../config.js';
 import { borrarCookie, esLocal, leerToken, ponerCookie } from '../middleware/auth.js';
 import { leerConfig } from '../servicios/configuracion.js';
 import * as usuarios from '../servicios/usuarios.js';
@@ -20,6 +21,7 @@ export default ({ db, config }) => {
       usuarios: usuarios.usuariosDeMostrador(db),
       nombre_negocio,
       demo: config.demo,
+      version: VERSION,
       ingreso_directo: !login_activo && esLocal(req),
     });
   });

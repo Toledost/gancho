@@ -4,7 +4,7 @@ import { Aviso, Boton } from '../components/ui.jsx';
 import { useSesion } from '../context/Sesion.jsx';
 
 export default function Login() {
-  const { usuarios, nombre_negocio, demo, ingreso_directo, actualizar } = useSesion();
+  const { usuarios, nombre_negocio, demo, version, ingreso_directo, actualizar } = useSesion();
   const [elegido, setElegido] = useState(null);
 
   return (
@@ -41,6 +41,7 @@ export default function Login() {
           )}
         </>
       )}
+      <p className="mt-8 text-center text-xs text-slate-500">Gancho {version}</p>
     </main>
   );
 }

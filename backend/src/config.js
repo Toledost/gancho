@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export const RAIZ = path.resolve(import.meta.dirname, '../..');
+export const VERSION = JSON.parse(fs.readFileSync(path.join(RAIZ, 'package.json'), 'utf8')).version;
 export const PASSWORD_POR_DEFECTO = 'cambiar-esto';
 
 export function cargarConfig() {

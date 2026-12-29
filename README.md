@@ -16,6 +16,8 @@ Instala Node.js si falta, copia el sistema en `C:\gancho`, pide los datos inicia
 
 Sin el cmd: descargar [el ZIP](https://github.com/Toledost/gancho/archive/refs/heads/main.zip), extraerlo y hacer doble clic en `instalar.bat`. También se puede llevar la carpeta en un pendrive.
 
+La versión instalada figura abajo en la pantalla de ingreso y en `/soporte`.
+
 ## Uso diario
 
 Gancho arranca solo con Windows, sin ventanas. El ícono **Gancho** del escritorio lo abre en el navegador, y **Detener Gancho** lo apaga. No necesita internet.
@@ -89,6 +91,6 @@ npm start            # producción local: la API sirve la interfaz compilada
 
 Requiere [Node.js](https://nodejs.org) 22 o superior. Al iniciar, los cambios de base se aplican solos, con un backup previo.
 
-**Lo que se sube a `main` es lo que reciben las carnicerías** la próxima vez que instalen o actualicen.
+**Lo que se sube a `main` es lo que reciben las carnicerías** la próxima vez que instalen o actualicen. Antes de subir, aumentar `version` en `package.json` (el de la raíz).
 
 Las reglas de negocio y las convenciones del código están en [CLAUDE.md](CLAUDE.md).

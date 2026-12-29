@@ -12,7 +12,9 @@ Con internet, abrir el **cmd** y pegar esta línea entera. No hace falta tener n
 
 Instala Node.js si falta, copia el sistema en `C:\gancho`, pide los datos iniciales, crea los íconos y abre Gancho.
 
-**Para actualizar es la misma línea.** Cierra Gancho solo y conserva los datos y la configuración. (Si la versión instalada todavía mostraba la ventana negra, cerrarla antes.)
+**Para actualizar**, desde la versión 0.2.2: cuando hay una versión nueva, al dueño y a soporte les aparece un aviso arriba con el botón **Actualizar**. También se puede tocar **Buscar actualizaciones**, al pie. Necesita internet, y si falla, el detalle está en `data/actualizacion.log`.
+
+También sirve la misma línea del cmd. Cierra Gancho solo y conserva los datos y la configuración. (Si la versión instalada todavía mostraba la ventana negra, cerrarla antes.)
 
 Sin el cmd: descargar [el ZIP](https://github.com/Toledost/gancho/archive/refs/heads/main.zip), extraerlo y hacer doble clic en `instalar.bat`. También se puede llevar la carpeta en un pendrive.
 

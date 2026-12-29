@@ -1,6 +1,7 @@
 // Lo usan iniciar.bat y detener.bat.
 //   (sin opciones)  abre Gancho; si ya estaba abierto, solo abre el navegador
 //   --inicio        arranque con Windows: sin navegador, y no hace nada en modo demo
+//   --sin-navegador como sin opciones, pero sin abrir el navegador (al actualizar desde la app)
 //   --detener       apaga el servidor de esta carpeta
 //
 // Con datos reales el servidor queda oculto y escribe en data/gancho.log.
@@ -54,12 +55,12 @@ async function iniciarOculto() {
 if (opcion === '--detener') {
   await detener();
 } else {
-  const conNavegador = opcion !== '--inicio';
+  const conNavegador = !['--inicio', '--sin-navegador'].includes(opcion);
   let puerto = await buscarInstancia(config);
   if (!puerto && config.demo) {
-    if (conNavegador) {
+    if (opcion !== '--inicio') {
       await import('./server.js');
-      abrirNavegador(config.puerto);
+      if (conNavegador) abrirNavegador(config.puerto);
     }
   } else {
     puerto ??= await iniciarOculto();

@@ -6,6 +6,7 @@ import { after, beforeEach, test } from 'node:test';
 import Database from 'better-sqlite3';
 import { crearApp } from '../src/app.js';
 import { iniciarDb } from '../src/db/conexion.js';
+import { esMasNueva } from '../src/servicios/actualizacion.js';
 
 // Cada test arranca con una base nueva y habla con la API real por HTTP.
 const temporal = fs.mkdtempSync(path.join(os.tmpdir(), 'gancho-'));
@@ -302,6 +303,28 @@ test('el ajuste manual exige motivo y queda auditado', async () => {
 test('nadie puede apagar el servidor sin la clave de la instancia', async () => {
   assert.equal((await admin.del('/instancia')).status, 403);
   assert.equal((await admin.get('/instancia')).status, 403);
+});
+
+test('actualización: compara versiones, avisa sin internet y no pisa la carpeta de desarrollo', async () => {
+  assert.ok(esMasNueva('0.2.10', '0.2.9') && esMasNueva('1.0.0', '0.9.9'));
+  assert.ok(!esMasNueva('0.2.1', '0.2.1') && !esMasNueva('0.2.9', '0.3.0'));
+
+  const publicar = (version) => (config.urlVersion = `data:application/json,{"version":"${version}"}`);
+  const buscar = () => admin.post('/actualizacion/buscar', { forzar: true });
+  publicar('999.0.0');
+  assert.equal((await ok(buscar())).nueva, '999.0.0');
+  publicar('0.0.1');
+  assert.equal((await ok(buscar())).nueva, null);
+  assert.equal((await admin.post('/actualizacion')).status, 409, 'no hay nada para instalar');
+  config.urlVersion = 'http://127.0.0.1:1/';
+  assert.equal((await buscar()).status, 503);
+
+  publicar('999.0.0');
+  config.desarrollo = true;
+  assert.equal((await admin.post('/actualizacion')).status, 409);
+  assert.equal((await ok(admin.get('/actualizacion'))).fase, null);
+  assert.equal((await cajero.post('/actualizacion')).status, 403);
+  assert.equal((await cajero.post('/actualizacion/buscar')).status, 403);
 });
 
 test('el backup es una base válida con los datos', async () => {

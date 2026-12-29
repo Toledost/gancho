@@ -21,6 +21,10 @@ export function cargarConfig() {
     dirBackups: path.join(dirDatos, 'backups'),
     dirBackupsExtra: env.BACKUP_DIR_EXTRA?.trim() || null,
     dirFrontend: path.join(RAIZ, 'frontend', 'dist'),
+    // Lo que está en main es lo publicado: ver servicios/actualizacion.js.
+    urlVersion: 'https://raw.githubusercontent.com/Toledost/gancho/main/package.json',
+    urlZip: 'https://github.com/Toledost/gancho/archive/refs/heads/main.zip',
+    desarrollo: fs.existsSync(path.join(RAIZ, '.git')),
     // Solo se usan al crear la base; después se cambian desde la app.
     nombreNegocio: env.NOMBRE_NEGOCIO?.trim() || null,
     nombreDueno: env.NOMBRE_DUENO?.trim() || null,

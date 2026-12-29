@@ -56,6 +56,8 @@ Monorepo con npm workspaces: instalar con `npm install <paquete> -w backend` (o 
 - **`.npmrc` con `ignore-scripts=true` es necesario.** `better-sqlite3` 13 ya trae su binario, pero al instalar desde el lockfile npm intenta recompilarlo y falla sin Python. No se nota si `node_modules` ya existe: probar siempre la instalación en una carpeta limpia.
 - **No distribuir con `irm ... | iex`.** Microsoft Defender bloquea esa línea como `Trojan:Win32/Commando.C!ml` (el cmd solo dice "Acceso denegado"), porque es la forma típica de bajar malware. Se instala con el ZIP de GitHub (navegador o `curl`) y `instalar.bat`.
 - **`instalar.ps1`** va en ASCII puro (PowerShell 5.1 lee mal las tildes). Copia con `robocopy /MIR`: lo que deba sobrevivir a una actualización va en sus exclusiones.
+- **Actualizar desde la app** (`servicios/actualizacion.js`): compara la `version` de `main`, así que un push sin `npm run publicar` no le llega a nadie. Descarga y compila en `%TEMP%\gancho-actualizacion` con Gancho andando, y recién después corre el instalador **de la versión nueva** con `-DesdeApp`. No cambiar esa opción, `instalarActualizacion.js` ni sus argumentos: los llaman las versiones ya instaladas. Se niega a correr en una carpeta con `.git`.
+- **PowerShell con `detached: true`** desde Node termina con código 0 sin hacer nada (no tiene consola). Lanzar un Node `detached` que a su vez lance PowerShell con `windowsHide`.
 - **Probar el instalador:** `instalar.ps1 -Carpeta <temporal> -SinPreguntas -SinAbrir`, y `desinstalar.ps1 -Carpeta <temporal> -Respaldo <otra> -SinPreguntas`.
 - **`desinstalar.ps1`** nunca borra datos: los copia, verifica y recién ahí borra. Se niega a correr sobre una carpeta con `.git`.
 

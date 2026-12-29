@@ -11,7 +11,8 @@ param(
   [ValidateSet('', 's', 'n')][string]$Demo,
   [ValidateSet('', 's', 'n')][string]$Red,
   [switch]$SinPreguntas,   # usa los valores por defecto en lo que no se indique
-  [switch]$SinAbrir        # no crea el icono ni abre el sistema
+  [switch]$SinAbrir,       # no crea el icono ni abre el sistema
+  [switch]$DesdeApp        # lo usa el boton Actualizar: sin preguntas, y al final reinicia Gancho
 )
 
 $ZIP = 'https://github.com/Toledost/gancho/archive/refs/heads/main.zip'
@@ -168,6 +169,15 @@ function New-Acceso($lugar, $nombre, $programa, $opciones) {
   $acceso.Save()
 }
 
+# Vuelve a abrir Gancho sin navegador: la pagina que pidio actualizar se recarga sola.
+function Restart-Gancho {
+  if ((Get-Content "$Carpeta\.env" -Raw) -match '(?m)^DEMO=true') {
+    Start-Process "$Carpeta\iniciar.bat" '--sin-navegador' -WorkingDirectory $Carpeta
+  } else {
+    Start-Process node 'backend\src\lanzar.js --sin-navegador' -WorkingDirectory $Carpeta -WindowStyle Hidden
+  }
+}
+
 function Install-Gancho {
   Write-Host "`n=== Instalador de Gancho ===" -ForegroundColor Cyan
   $destino = Read-Carpeta
@@ -210,9 +220,17 @@ function Install-Gancho {
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'   # sin esto la descarga es lentisima en PowerShell 5.1
+if ($DesdeApp) { $SinPreguntas = $SinAbrir = $true }
 try {
   Install-Gancho
 } catch {
   Write-Host "`nNo se pudo completar: $($_.Exception.Message)" -ForegroundColor Red
-  exit 1
+  if (-not $DesdeApp) { exit 1 }
+}
+if ($DesdeApp) {
+  # Aunque haya fallado: la carniceria no puede quedarse sin sistema.
+  Restart-Gancho
+  # rd y no Remove-Item: PowerShell 5.1 se enreda con los enlaces de node_modules.
+  $temporal = Split-Path $PSScriptRoot
+  if ((Split-Path $temporal -Leaf) -eq 'gancho-actualizacion') { cmd /c rd /s /q $temporal }
 }

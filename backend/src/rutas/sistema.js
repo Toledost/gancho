@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { VERSION } from '../config.js';
 import { versionDb } from '../db/migrar.js';
 import { requiere } from '../middleware/auth.js';
+import { actualizar, buscarActualizacion, estadoActualizacion } from '../servicios/actualizacion.js';
 import { hacerBackup, listarBackups } from '../servicios/backup.js';
 import { guardarConfig, leerConfig } from '../servicios/configuracion.js';
 import { datosDashboard } from '../servicios/dashboard.js';
@@ -46,6 +47,14 @@ export default ({ db, config }) => {
       backup_extra: config.dirBackupsExtra,
       backups: listarBackups(config.dirBackups, config),
     }),
+  );
+
+  r.get('/actualizacion', requiere('admin', 'superadmin'), (_req, res) => res.json(estadoActualizacion()));
+  r.post('/actualizacion/buscar', requiere('admin', 'superadmin'), async (req, res) =>
+    res.json(await buscarActualizacion(config, req.body.forzar === true)),
+  );
+  r.post('/actualizacion', requiere('admin', 'superadmin'), async (req, res) =>
+    res.status(202).json(await actualizar(db, config, req.usuario)),
   );
 
   return r;

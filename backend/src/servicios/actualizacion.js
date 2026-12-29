@@ -86,13 +86,17 @@ async function preparar(db, config) {
     const codigo = path.join(temporal, 'gancho-main');
     const { version } = JSON.parse(fs.readFileSync(path.join(codigo, 'package.json'), 'utf8'));
     if (!esMasNueva(version, VERSION)) throw new Error(`El ZIP trae la versión ${version}`);
-    await correr('npm install --no-fund --no-audit', [], { log, cwd: codigo, shell: true });
-    await correr('npm run build', [], { log, cwd: codigo, shell: true });
+    // npm está junto al Node en uso, que puede ser el que trae el .exe y no figurar en el PATH.
+    const env = entornoLimpio();
+    const claveRuta = Object.keys(env).find((k) => k.toUpperCase() === 'PATH') ?? 'PATH';
+    env[claveRuta] = `${path.dirname(process.execPath)};${env[claveRuta] ?? ''}`;
+    await correr('npm install --no-fund --no-audit', [], { log, env, cwd: codigo, shell: true });
+    await correr('npm run build', [], { log, env, cwd: codigo, shell: true });
 
     estado.fase = 'instalando';
     // detached: tiene que seguir vivo cuando apague este servidor.
     const instalador = path.join(codigo, 'backend', 'src', 'instalarActualizacion.js');
-    await correr(process.execPath, [instalador, RAIZ], { log, cwd: RAIZ, detached: true, env: entornoLimpio() });
+    await correr(process.execPath, [instalador, RAIZ], { log, cwd: RAIZ, detached: true, env });
     // Si el instalador hizo su trabajo, este proceso ya no existe.
     throw new Error('El instalador terminó sin reiniciar Gancho');
   } finally {

@@ -12,6 +12,7 @@ param(
   [ValidateSet('', 's', 'n')][string]$Red,
   [switch]$SinPreguntas,   # usa los valores por defecto en lo que no se indique
   [switch]$SinAbrir,       # no crea el icono ni abre el sistema
+  [switch]$DesdeExe,       # lo usa Instalar-Gancho.exe: archivos ya copiados, datos en variables GANCHO_*
   [switch]$DesdeApp        # lo usa el boton Actualizar: sin preguntas, y al final reinicia Gancho
 )
 
@@ -66,6 +67,11 @@ function Test-Node {
   [int]((& $node.Source -p 'process.versions.node.split(''.'')[0]')) -ge 22
 }
 
+# El .exe trae su propio Node en la carpeta de Gancho: va primero que el de Windows.
+function Use-NodePropio($destino) {
+  if (Test-Path "$destino\node\node.exe") { $env:Path = "$destino\node;$env:Path" }
+}
+
 function Install-Node {
   if (Test-Node) { return }
   Write-Host "`nInstalando Node.js 22 (Windows puede pedir permiso)..." -ForegroundColor Cyan
@@ -101,7 +107,7 @@ function Copy-Codigo($destino) {
     }
     if ($origen.TrimEnd('\') -ieq $destino) { return }
     # /MIR borra el codigo viejo que ya no existe; lo excluido queda intacto.
-    robocopy $origen $destino /MIR /XD data node_modules dist .git /XF .env /NFL /NDL /NJH /NJS /NP | Out-Null
+    robocopy $origen $destino /MIR /XD data node_modules node dist .git /XF .env /NFL /NDL /NJH /NJS /NP | Out-Null
     if ($LASTEXITCODE -ge 8) { throw "No se pudieron copiar los archivos a $destino" }
   } finally {
     if ($temporal) { Remove-Item $temporal -Recurse -Force -ErrorAction SilentlyContinue }
@@ -199,6 +205,18 @@ function Update-Accesos($destino) {
   if ((Test-Path $ruta) -and $shell.CreateShortcut($ruta).TargetPath -ieq "$destino\detener.bat") { Remove-Item $ruta }
 }
 
+# Para que aparezca en Configuracion > Aplicaciones.
+function Register-Desinstalador($destino) {
+  $clave = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Gancho'
+  New-Item $clave -Force | Out-Null
+  $datos = @{
+    DisplayName = 'Gancho'; Publisher = 'toledo.st'; InstallLocation = $destino
+    DisplayIcon = "$destino\gancho.ico"; UninstallString = "`"$destino\desinstalar.bat`""
+  }
+  foreach ($d in $datos.GetEnumerator()) { Set-ItemProperty $clave $d.Key $d.Value }
+  foreach ($d in 'NoModify', 'NoRepair') { Set-ItemProperty $clave $d 1 -Type DWord }
+}
+
 function Install-Gancho {
   Write-Host "`n=== Instalador de Gancho ===" -ForegroundColor Cyan
   $destino = Read-Carpeta
@@ -208,22 +226,25 @@ function Install-Gancho {
   if (-not $esGancho -and (Test-Path $destino) -and (Get-ChildItem $destino -Force | Select-Object -First 1)) {
     throw "$destino ya existe y tiene otras cosas. Elegi una carpeta nueva."
   }
+  Use-NodePropio $destino
   if ((Test-Path "$destino\backend\src\lanzar.js") -and (Test-Path "$destino\data\gancho.json") -and (Test-Node)) {
     Push-Location $destino
     try { node backend\src\lanzar.js --detener | Out-Host } finally { Pop-Location }
   }
   $puerto = 3000
   if ((Test-Path "$destino\.env") -and (Get-Content "$destino\.env" -Raw) -match '(?m)^PORT=(\d+)') { $puerto = [int]$Matches[1] }
-  if ($esGancho -and (Get-NetTCPConnection -LocalPort $puerto -State Listen -ErrorAction SilentlyContinue)) {
+  if ($esGancho -and -not $DesdeExe -and (Get-NetTCPConnection -LocalPort $puerto -State Listen -ErrorAction SilentlyContinue)) {
     throw "El puerto $puerto esta en uso. Si Gancho esta abierto, cerralo y volve a correr esto."
   }
 
-  Install-Node
+  if (-not $DesdeExe) { Install-Node }
   Copy-Codigo $destino
   Push-Location $destino
   try {
-    Invoke-Paso 'Instalando componentes (puede tardar unos minutos)...' { npm.cmd install --no-fund --no-audit }
-    Invoke-Paso 'Preparando la interfaz...' { npm.cmd run build }
+    if (-not $DesdeExe) {
+      Invoke-Paso 'Instalando componentes (puede tardar unos minutos)...' { npm.cmd install --no-fund --no-audit }
+      Invoke-Paso 'Preparando la interfaz...' { npm.cmd run build }
+    }
     if (Test-Path .env) { Write-Host "`nSe conservan los datos y la configuracion existentes." }
     else { New-Configuracion $destino }
   } finally {
@@ -236,12 +257,17 @@ function Install-Gancho {
   New-Acceso Desktop 'Gancho' "$destino\iniciar.bat" ''
   New-Acceso Startup 'Gancho' "$destino\iniciar.bat" '--inicio'   # arranca con Windows
   Write-Host 'Se abre con el icono "Gancho" del escritorio, y arranca solo con Windows. PIN inicial del dueno: 0000 (pide cambiarlo).'
-  Start-Process "$destino\iniciar.bat" -WorkingDirectory $destino
+  Register-Desinstalador $destino
+  if (-not $DesdeExe) { Start-Process "$destino\iniciar.bat" -WorkingDirectory $destino }
 }
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'   # sin esto la descarga es lentisima en PowerShell 5.1
 if ($DesdeApp) { $SinPreguntas = $SinAbrir = $true }
+if ($DesdeExe) {
+  $SinPreguntas = $true
+  $Negocio, $Dueno, $ClaveSoporte, $Backup = $env:GANCHO_NEGOCIO, $env:GANCHO_DUENO, $env:GANCHO_CLAVE, $env:GANCHO_BACKUP
+}
 try {
   Install-Gancho
 } catch {

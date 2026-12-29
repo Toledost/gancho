@@ -23,6 +23,9 @@ try {
   if (-not (Test-Path "$Carpeta\backend\src\lanzar.js")) { throw "$Carpeta no es una instalacion de Gancho." }
   if (Test-Path "$Carpeta\.git") { throw "$Carpeta es la carpeta de desarrollo (tiene .git), no una instalacion." }
 
+  $nodePropio = Test-Path "$Carpeta\node\node.exe"
+  if ($nodePropio) { $env:Path = "$Carpeta\node;$env:Path" }
+
   Write-Host "Se va a desinstalar Gancho de $Carpeta" -ForegroundColor Cyan
   Write-Host "Las ventas y los backups se guardan en $Respaldo"
   if (-not $SinPreguntas -and (Read-Host 'Continuar? (s/n)') -ne 's') { return }
@@ -45,6 +48,8 @@ try {
   }
 
   Remove-Accesos $Carpeta
+  $registro = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Gancho'
+  if ((Get-ItemProperty $registro -ErrorAction SilentlyContinue).InstallLocation -ieq $Carpeta) { Remove-Item $registro }
   if (-not $SinPreguntas -and (Get-NetFirewallRule -DisplayName Gancho -ErrorAction SilentlyContinue)) {
     try {
       Start-Process powershell -Verb RunAs -WindowStyle Hidden -Wait -ArgumentList '-NoProfile', '-Command', 'Remove-NetFirewallRule -DisplayName Gancho'
@@ -52,7 +57,7 @@ try {
   }
   Remove-Item $Carpeta -Recurse -Force
   Write-Host "`nListo, Gancho se desinstalo." -ForegroundColor Green
-  Write-Host 'Node.js queda instalado. Si nada mas lo usa, se quita desde Configuracion > Aplicaciones.'
+  if (-not $nodePropio) { Write-Host 'Node.js queda instalado. Si nada mas lo usa, se quita desde Configuracion > Aplicaciones.' }
 } catch {
   Write-Host "`nNo se pudo completar: $($_.Exception.Message)" -ForegroundColor Red
   if ($SinPreguntas) { exit 1 }

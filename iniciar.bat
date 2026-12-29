@@ -1,6 +1,8 @@
 @echo off
 title Gancho
 cd /d "%~dp0"
+rem El .exe trae su propio Node; con el ZIP se usa el instalado en Windows.
+if exist "%~dp0node\node.exe" set "PATH=%~dp0node;%PATH%"
 
 where node >nul 2>nul
 if errorlevel 1 (

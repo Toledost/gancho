@@ -4,6 +4,10 @@ Sistema de gestión local para carnicerías: punto de venta, stock por corte, ca
 
 ## Instalar o actualizar
 
+Descargar [Instalar-Gancho.exe](https://github.com/Toledost/gancho/releases/latest/download/Instalar-Gancho.exe) y hacer doble clic. No necesita internet ni nada instalado (Windows 10 u 11 de 64 bits). Como no tiene firma digital, Windows puede avisar "Windows protegió su PC": tocar **Más información → Ejecutar de todas formas**.
+
+### Con el cmd
+
 Con internet, abrir el **cmd** y pegar esta línea entera. No hace falta tener nada instalado:
 
 ```bat
@@ -67,7 +71,7 @@ BACKUP_DIR_EXTRA=E:\backups-gancho
 
 ## Desinstalar
 
-Doble clic en `C:\gancho\desinstalar.bat`. Las ventas y los backups **no se borran**: quedan en Documentos, en una carpeta `Gancho-datos-...`.
+Desde Configuración → Aplicaciones → Gancho, o con doble clic en `C:\gancho\desinstalar.bat`. Las ventas y los backups **no se borran**: quedan en Documentos, en una carpeta `Gancho-datos-...`.
 
 ## Configuración (`.env`)
 
@@ -88,10 +92,13 @@ npm run dev          # API en :3000 e interfaz con recarga en http://localhost:5
 npm test             # tests del backend
 npm run build        # compila la interfaz en frontend/dist
 npm start            # producción local: la API sirve la interfaz compilada
+npm run exe          # arma salida/Instalar-Gancho.exe (necesita Inno Setup 6)
 ```
 
 Requiere [Node.js](https://nodejs.org) 22 o superior. Al iniciar, los cambios de base se aplican solos, con un backup previo.
 
 **Lo que se sube a `main` es lo que reciben las carnicerías** la próxima vez que instalen o actualicen. Antes de subir, correr `npm run publicar`: pasa los tests, compila y aumenta la versión.
+
+**Para publicar el instalador:** después de subir a `main`, correr `npm run exe` y adjuntar `salida/Instalar-Gancho.exe` en un [release nuevo](https://github.com/Toledost/gancho/releases/new). El nombre tiene que ser siempre ese, porque de él depende el link de descarga. No hace falta uno por versión: lo ya instalado se actualiza desde `main`.
 
 Las reglas de negocio y las convenciones del código están en [CLAUDE.md](CLAUDE.md).

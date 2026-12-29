@@ -1,6 +1,6 @@
 {
   "name": "gancho",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "private": true,
   "description": "Gestión local para carnicería: stock, punto de venta y rinde de media res",
   "type": "module",
@@ -16,7 +16,8 @@
     "build": "npm run build -w frontend",
     "start": "npm start -w backend",
     "test": "npm test -w backend",
-    "publicar": "npm test && npm run build && node scripts/subir-version.js"
+    "publicar": "npm test && npm run build && node scripts/subir-version.js",
+    "exe": "node instalador/armar-exe.js"
   },
   "devDependencies": {
     "concurrently": "^9.0.0"

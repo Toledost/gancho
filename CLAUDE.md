@@ -15,6 +15,7 @@ Monorepo con npm workspaces: instalar con `npm install <paquete> -w backend` (o 
 ## Arquitectura
 
 - `backend/src/rutas/`: solo HTTP y permisos. La lógica y las validaciones van en `servicios/`, con funciones que reciben `db` como primer parámetro. Así las comparten la API, la demo y los tests.
+- `backend/src/lanzar.js`: lo que usan `iniciar.bat` y `detener.bat`. Con datos reales deja `server.js` oculto y escribe en `data/gancho.log`; en demo corre en la ventana, para depurar. `instancia.js` reconoce y apaga el servidor de esa carpeta mediante `data/gancho.json`.
 - `backend/src/db/`: conexión, migraciones y seeds. `iniciarDb(config)` deja la base lista.
 - `frontend/src/components/ui.jsx`: componentes base. `Formulario` ya maneja envío y errores; `useDatos(ruta)` maneja las lecturas.
 - Errores esperables: `throw new ErrorApp(status, mensaje, codigo?)`. El mensaje se le muestra tal cual al usuario.
@@ -53,8 +54,10 @@ Monorepo con npm workspaces: instalar con `npm install <paquete> -w backend` (o 
 - **Lectura de números:** en kilos `1.250` es 1,25 kg; en pesos `5.000` es cinco mil. Usar `leerKg` y `leerPesos`, no `Number()`.
 - **Los `.bat`** tienen que conservar los finales de línea CRLF (ver `.gitattributes`).
 - **`.npmrc` con `ignore-scripts=true` es necesario.** `better-sqlite3` 13 ya trae su binario, pero al instalar desde el lockfile npm intenta recompilarlo y falla sin Python. No se nota si `node_modules` ya existe: probar siempre la instalación en una carpeta limpia.
-- **`instalar.ps1`** va en ASCII puro (PowerShell 5.1 lee mal las tildes) y tiene que andar también con `irm | iex`, donde `$PSScriptRoot` está vacío. Instala desde `main`, y copia con `robocopy /MIR`: lo que deba sobrevivir a una actualización va en sus exclusiones.
-- **Probar el instalador:** `instalar.ps1 -Carpeta <temporal> -SinPreguntas -SinAbrir`.
+- **No distribuir con `irm ... | iex`.** Microsoft Defender bloquea esa línea como `Trojan:Win32/Commando.C!ml` (el cmd solo dice "Acceso denegado"), porque es la forma típica de bajar malware. Se instala con el ZIP de GitHub (navegador o `curl`) y `instalar.bat`.
+- **`instalar.ps1`** va en ASCII puro (PowerShell 5.1 lee mal las tildes). Copia con `robocopy /MIR`: lo que deba sobrevivir a una actualización va en sus exclusiones.
+- **Probar el instalador:** `instalar.ps1 -Carpeta <temporal> -SinPreguntas -SinAbrir`, y `desinstalar.ps1 -Carpeta <temporal> -Respaldo <otra> -SinPreguntas`.
+- **`desinstalar.ps1`** nunca borra datos: los copia, verifica y recién ahí borra. Se niega a correr sobre una carpeta con `.git`.
 
 ## Al terminar un cambio
 

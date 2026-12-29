@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
-import { cargarUsuario } from './middleware/auth.js';
+import { cargarUsuario, esLocal } from './middleware/auth.js';
 import { manejarErrores } from './middleware/errores.js';
 import auth from './rutas/auth.js';
 import caja from './rutas/caja.js';
@@ -17,6 +17,15 @@ export function crearApp(ctx) {
   app.disable('x-powered-by');
 
   const api = express.Router();
+  // Solo para lanzar.js: reconocer y apagar este servidor con la clave de data/gancho.json.
+  api.all('/instancia', (req, res) => {
+    const clave = ctx.instancia?.clave;
+    if (!clave || !esLocal(req) || req.get('x-gancho-clave') !== clave) {
+      throw new ErrorApp(403, 'No tenés permiso para esto');
+    }
+    if (req.method === 'DELETE') res.on('finish', () => setImmediate(ctx.instancia.apagar));
+    res.json({ ok: true });
+  });
   api.use(express.json({ limit: '200kb' }));
   api.use((req, _res, next) => {
     req.body ??= {}; // Express 5 deja body sin definir si no llega JSON

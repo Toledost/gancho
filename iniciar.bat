@@ -23,12 +23,12 @@ if not exist "frontend\dist\index.html" (
   if errorlevel 1 goto error
 )
 
-node backend\src\server.js --abrir
+node backend\src\lanzar.js %*
 if errorlevel 1 goto error
 exit /b 0
 
 :error
 echo.
-echo El sistema se detuvo. Si hay un error arriba, sacale una foto y mandasela a soporte.
+echo Gancho no pudo iniciar. Si hay un error arriba, sacale una foto y mandasela a soporte.
 pause
 exit /b 1

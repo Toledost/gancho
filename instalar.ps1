@@ -49,6 +49,16 @@ function Read-Clave {
   }
 }
 
+function Read-Carpeta {
+  while ($true) {
+    $r = (Read-Dato 'Carpeta de instalacion (Enter para usar la sugerida)' $Carpeta 'C:\gancho').Trim('"')
+    # Una ruta completa, y nunca la raiz de un disco.
+    if ($r -match '^[A-Za-z]:\\[^\\]') { return [IO.Path]::GetFullPath($r).TrimEnd('\') }
+    if ($Carpeta -or $SinPreguntas) { throw "La carpeta tiene que ser una ruta completa, como C:\gancho. Llego: $r" }
+    Write-Host 'Tiene que ser una ruta completa, como C:\gancho.' -ForegroundColor Yellow
+  }
+}
+
 function Test-Node {
   $node = Get-Command node -ErrorAction SilentlyContinue
   if (-not $node) { return $false }
@@ -149,26 +159,32 @@ function New-Configuracion($destino) {
   }
 }
 
-function New-Icono($destino) {
-  $acceso = (New-Object -ComObject WScript.Shell).CreateShortcut("$([Environment]::GetFolderPath('Desktop'))\Gancho.lnk")
-  $acceso.TargetPath = "$destino\iniciar.bat"
-  $acceso.WorkingDirectory = $destino
+function New-Acceso($lugar, $nombre, $programa, $opciones) {
+  $acceso = (New-Object -ComObject WScript.Shell).CreateShortcut("$([Environment]::GetFolderPath($lugar))\$nombre.lnk")
+  $acceso.TargetPath = $programa
+  $acceso.Arguments = $opciones
+  $acceso.WorkingDirectory = Split-Path $programa
+  $acceso.WindowStyle = if ($opciones) { 7 } else { 1 }   # 7 = minimizada
   $acceso.Save()
 }
 
 function Install-Gancho {
   Write-Host "`n=== Instalador de Gancho ===" -ForegroundColor Cyan
-  $destino = [IO.Path]::GetFullPath((Read-Dato 'Carpeta de instalacion' $Carpeta 'C:\gancho')).TrimEnd('\')
+  $destino = Read-Carpeta
 
   # La copia espeja la carpeta: jamas hacerlo sobre una que tenga otra cosa.
   $esGancho = Test-Path "$destino\backend\src\server.js"
   if (-not $esGancho -and (Test-Path $destino) -and (Get-ChildItem $destino -Force | Select-Object -First 1)) {
     throw "$destino ya existe y tiene otras cosas. Elegi una carpeta nueva."
   }
+  if ((Test-Path "$destino\backend\src\lanzar.js") -and (Test-Path "$destino\data\gancho.json") -and (Test-Node)) {
+    Push-Location $destino
+    try { node backend\src\lanzar.js --detener | Out-Host } finally { Pop-Location }
+  }
   $puerto = 3000
   if ((Test-Path "$destino\.env") -and (Get-Content "$destino\.env" -Raw) -match '(?m)^PORT=(\d+)') { $puerto = [int]$Matches[1] }
   if ($esGancho -and (Get-NetTCPConnection -LocalPort $puerto -State Listen -ErrorAction SilentlyContinue)) {
-    throw 'Gancho esta abierto. Cerra su ventana negra y volve a correr esto.'
+    throw "El puerto $puerto esta en uso. Si Gancho esta abierto, cerralo y volve a correr esto."
   }
 
   Install-Node
@@ -185,8 +201,10 @@ function Install-Gancho {
 
   Write-Host "`nListo: Gancho quedo en $destino" -ForegroundColor Green
   if ($SinAbrir) { return }
-  New-Icono $destino
-  Write-Host 'Se abre con el icono "Gancho" del escritorio. PIN inicial del dueno: 0000 (pide cambiarlo).'
+  New-Acceso Desktop 'Gancho' "$destino\iniciar.bat" ''
+  New-Acceso Desktop 'Detener Gancho' "$destino\detener.bat" ''
+  New-Acceso Startup 'Gancho' "$destino\iniciar.bat" '--inicio'   # arranca con Windows
+  Write-Host 'Se abre con el icono "Gancho" del escritorio, y arranca solo con Windows. PIN inicial del dueno: 0000 (pide cambiarlo).'
   Start-Process "$destino\iniciar.bat" -WorkingDirectory $destino
 }
 
@@ -196,6 +214,5 @@ try {
   Install-Gancho
 } catch {
   Write-Host "`nNo se pudo completar: $($_.Exception.Message)" -ForegroundColor Red
-  # Con "irm | iex" un exit cerraria la ventana y no se leeria el error.
-  if ($PSCommandPath) { exit 1 }
+  exit 1
 }

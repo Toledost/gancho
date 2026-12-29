@@ -4,19 +4,25 @@ Sistema de gestión local para carnicerías: punto de venta, stock por corte, ca
 
 ## Instalar o actualizar
 
-Con internet, abrir el **cmd** y pegar:
+Con internet, abrir el **cmd** y pegar esta línea entera. No hace falta tener nada instalado:
 
 ```bat
-powershell -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/Toledost/gancho/main/instalar.ps1 | iex"
+%SystemRoot%\System32\curl.exe -L -o "%USERPROFILE%\gancho.zip" https://github.com/Toledost/gancho/archive/refs/heads/main.zip && %SystemRoot%\System32\tar.exe -xf "%USERPROFILE%\gancho.zip" -C "%USERPROFILE%" && "%USERPROFILE%\gancho-main\instalar.bat"
 ```
 
-Instala Node.js si falta, descarga el sistema en `C:\gancho`, pide los datos iniciales, crea el ícono en el escritorio y abre Gancho. **Para actualizar es la misma línea**, con el sistema cerrado: conserva los datos y la configuración.
+Instala Node.js si falta, copia el sistema en `C:\gancho`, pide los datos iniciales, crea los íconos y abre Gancho.
 
-Si ya tenés la carpeta del proyecto, doble clic en `instalar.bat` hace lo mismo sin descargarlo de GitHub.
+**Para actualizar es la misma línea.** Cierra Gancho solo y conserva los datos y la configuración. (Si la versión instalada todavía mostraba la ventana negra, cerrarla antes.)
+
+Sin el cmd: descargar [el ZIP](https://github.com/Toledost/gancho/archive/refs/heads/main.zip), extraerlo y hacer doble clic en `instalar.bat`. También se puede llevar la carpeta en un pendrive.
 
 ## Uso diario
 
-Doble clic en el ícono **Gancho** (abre `iniciar.bat`). La ventana negra tiene que quedar abierta mientras se usa el sistema. No necesita internet.
+Gancho arranca solo con Windows, sin ventanas. El ícono **Gancho** del escritorio lo abre en el navegador, y **Detener Gancho** lo apaga. No necesita internet.
+
+**En modo demo** es distinto: no arranca con Windows y muestra una ventana negra con lo que va pasando, que tiene que quedar abierta.
+
+Si algo falla con datos reales, el detalle está en `data/gancho.log`.
 
 ### Primer ingreso
 
@@ -31,13 +37,13 @@ Doble clic en el ícono **Gancho** (abre `iniciar.bat`). La ventana negra tiene 
 El instalador pregunta con cuál empezar; sin instalador, arranca en modo demostración. Para pasar a los datos reales:
 
 1. En el archivo `.env`, cambiar `DEMO=true` por `DEMO=false`.
-2. Cerrar la ventana negra y volver a abrir `iniciar.bat`.
+2. Cerrar la ventana negra y abrir Gancho de nuevo.
 
 Son dos bases distintas (`data/demo.db` y `data/carniceria.db`), así que nunca se mezclan. Para reiniciar la demo, cerrar el sistema y borrar los archivos `data/demo.db*`.
 
 ### Usarlo desde otra PC o celular
 
-Si al instalar se respondió que no, cambiar `HOST=0.0.0.0` en `.env`. Al arrancar, la ventana muestra la dirección para la red, por ejemplo `http://192.168.0.10:3000`. Si no abre, permitir Node.js en el Firewall de Windows para redes privadas. La conexión no está cifrada: usarlo solo en una red de confianza, nunca expuesto a internet.
+Si al instalar se respondió que no, cambiar `HOST=0.0.0.0` en `.env`. La dirección, por ejemplo `http://192.168.0.10:3000`, figura en `data/gancho.log` (en la demo, en la ventana). Los dos equipos tienen que estar en la misma red: sus IP empiezan igual. Si no abre, permitir Node.js en el Firewall de Windows para redes privadas. La conexión no está cifrada: usarlo solo en una red de confianza, nunca expuesto a internet.
 
 ## Copias de seguridad
 
@@ -51,10 +57,14 @@ BACKUP_DIR_EXTRA=E:\backups-gancho
 
 **Restaurar una copia:**
 
-1. Cerrar el sistema.
+1. Apagar Gancho con **Detener Gancho**.
 2. Mover a otra carpeta `carniceria.db`, `carniceria.db-wal` y `carniceria.db-shm` (los que existan).
 3. Copiar el backup elegido a `data/` con el nombre `carniceria.db`.
-4. Abrir `iniciar.bat`.
+4. Abrir Gancho.
+
+## Desinstalar
+
+Doble clic en `C:\gancho\desinstalar.bat`. Las ventas y los backups **no se borran**: quedan en Documentos, en una carpeta `Gancho-datos-...`.
 
 ## Configuración (`.env`)
 

@@ -296,6 +296,11 @@ test('el ajuste manual exige motivo y queda auditado', async () => {
   assert.ok((await ok(admin.get('/auditoria'))).some((a) => a.accion === 'ajuste_stock'));
 });
 
+test('nadie puede apagar el servidor sin la clave de la instancia', async () => {
+  assert.equal((await admin.del('/instancia')).status, 403);
+  assert.equal((await admin.get('/instancia')).status, 403);
+});
+
 test('el backup es una base válida con los datos', async () => {
   await levantar({ dirBackupsExtra: path.join(temporal, 'extra') });
   admin = await ingresar(idAdmin(), '0000', '4821');

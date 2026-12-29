@@ -1,0 +1,39 @@
+@import '@fontsource-variable/inter';
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --color-azul: #0057ff;
+  --color-azul-claro: #0a66ff;
+  --color-tinta: #14171f;
+}
+
+@layer base {
+  body {
+    @apply bg-white text-tinta antialiased;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-azul;
+  }
+}
+
+@layer components {
+  .campo {
+    @apply w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base outline-none focus:border-azul focus:ring-2 focus:ring-azul/20;
+  }
+  .rotulo {
+    @apply text-xs font-semibold tracking-wide text-slate-500 uppercase;
+  }
+  .tabla {
+    @apply w-full text-left text-sm tabular-nums;
+  }
+  .tabla th {
+    @apply pr-3 pb-2 text-xs font-semibold tracking-wide whitespace-nowrap text-slate-500 uppercase;
+  }
+  .tabla td {
+    @apply border-t border-slate-100 py-2.5 pr-3;
+  }
+}

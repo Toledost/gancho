@@ -1,0 +1,59 @@
+# Gancho
+
+Gestión local para una carnicería (stock, punto de venta, rinde de media res). Corre 100 % local en una PC con Windows, posiblemente usada desde otra PC de la red. El usuario final es un carnicero, no un técnico.
+
+Código, base, API e interfaz están en español rioplatense. Uso e instalación: ver `README.md`.
+
+## Comandos
+
+- `npm run dev`: API en :3000 + Vite en :5173 (con proxy de `/api`)
+- `npm test`: tests del backend. Uno solo: `node --test --test-name-pattern="desposte" backend/test/api.test.js`
+- `npm run build` y `npm start`: producción local
+
+Monorepo con npm workspaces: instalar con `npm install <paquete> -w backend` (o `-w frontend`).
+
+## Arquitectura
+
+- `backend/src/rutas/`: solo HTTP y permisos. La lógica y las validaciones van en `servicios/`, con funciones que reciben `db` como primer parámetro. Así las comparten la API, la demo y los tests.
+- `backend/src/db/`: conexión, migraciones y seeds. `iniciarDb(config)` deja la base lista.
+- `frontend/src/components/ui.jsx`: componentes base. `Formulario` ya maneja envío y errores; `useDatos(ruta)` maneja las lecturas.
+- Errores esperables: `throw new ErrorApp(status, mensaje, codigo?)`. El mensaje se le muestra tal cual al usuario.
+
+## Invariantes (no romper)
+
+- **Enteros siempre.** `_g` = gramos, `_c` = centavos. `cantidad` y `stock` son gramos si `unidad = 'kg'`, o unidades si no. La API también habla en enteros: kilos y pesos con coma existen solo en `frontend/src/utils/formato.js`.
+- **`cortes.stock` se modifica solo con `moverStock()`**, dentro de una transacción. Todo cambio deja una fila en `stock_movimientos`, y la suma de los movimientos debe dar el stock.
+- **Costos solo para `admin`.** El backend los quita de las respuestas al cajero; ocultarlos en la interfaz no alcanza.
+- **Precio y costo se congelan** en `venta_detalle` al vender. Los reportes usan esos valores, no los actuales.
+- **Rinde, merma y costo por kg se calculan**, no se guardan.
+- **Bajas lógicas.** Cortes y usuarios con `activo = 0`; ventas y medias reses con `estado = 'anulada'` más el movimiento inverso.
+- **Fechas en hora local** como texto (`utils/fechas.js`). Con UTC, una venta de las 21:30 caería en el día siguiente.
+- **Backups solo con `db.backup()`**, nunca `fs.copyFile`: con WAL la copia queda incompleta.
+- **Migraciones:** no editar una ya publicada. Agregar `NNN_nombre.sql` en `backend/src/db/migraciones/`; se aplica sola al iniciar.
+- **Sin recursos externos** en la interfaz (CDN, Google Fonts): tiene que andar sin internet.
+
+## Reglas de negocio decididas
+
+- El costo real por kg es costo total / kg **rendidos**, igual para todos los cortes, y se promedia con el stock que ya había. `costo_c = 0` significa "desconocido".
+- "Salió" es por período (hoy, 7 o 30 días), no por media res: en el mostrador no se sabe de cuál salió cada kilo.
+- Se puede vender sin stock: avisa, no bloquea.
+- Al vender por importe se cobra exactamente lo pedido y se redondea el peso.
+- Una sola caja abierta a la vez (lo garantiza un índice único), obligatoria para vender. El cajero solo cierra la que abrió.
+- Anular ventas: solo `admin` y con motivo. Si era en efectivo y su turno ya cerró, se registra un retiro en la caja actual.
+- Corregir un desposte revierte el anterior y aplica el nuevo. Cambiar el costo de la media res hace lo mismo.
+- Modo sin login: entra como dueño solo desde la PC del servidor. Las demás siguen pidiendo PIN.
+- `superadmin` no ve datos del negocio: solo usuarios, backups, auditoría y estado.
+- Fuera del MVP: facturación ARCA, impresora de tickets, balanza y pago con dos medios.
+
+## Aprendizajes
+
+- **`Modal`:** `autoFocus` no funciona si el contenido se monta antes de `showModal()`; el foco cae en la "×" y un Enter cierra el diálogo. Por eso los hijos se montan después.
+- **Express 5:** `req.body` es `undefined` si no llega JSON (se normaliza en `app.js`), y el comodín se escribe `/{*ruta}`.
+- **bcrypt:** pasar siempre por `utils/hash.js`, que baja el costo durante `node --test`. Sin eso la suite tarda unas 6 veces más.
+- **Lectura de números:** en kilos `1.250` es 1,25 kg; en pesos `5.000` es cinco mil. Usar `leerKg` y `leerPesos`, no `Number()`.
+- **`iniciar.bat`** tiene que conservar los finales de línea CRLF (ver `.gitattributes`).
+- **`better-sqlite3`** es nativo: si cambia la versión mayor de Node, correr `npm rebuild better-sqlite3`.
+
+## Al terminar un cambio
+
+Correr `npm test`; si tocaste la interfaz, también `npm run build` y probarla en el navegador. Si aprendiste algo no obvio o se decidió una regla de negocio, sumarlo acá.
